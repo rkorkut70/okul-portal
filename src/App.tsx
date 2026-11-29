@@ -6,6 +6,7 @@ import { BottomNav } from './components/layout/BottomNav';
 import { AuthModal } from './components/auth/AuthModal';
 import { LoginPage } from './components/auth/LoginPage';
 import { AdminPanel } from './components/admin/AdminPanel';
+import { UnitUnderConstructionPage } from './components/units/UnitUnderConstructionPage';
 import { addAuditLog } from './utils/auditLog';
 import { getPortalSettings, PORTAL_CONFIG_EVENT } from './utils/portalConfig';
 import { HomeDashboard } from './components/dashboard/HomeDashboard';
@@ -13,7 +14,7 @@ import { CpdModule } from './components/cpd/CpdModule';
 import { DriveDocumentBrowser } from './components/cpd/DriveDocumentBrowser';
 import { ToolsHub } from './components/tools/ToolsHub';
 import { CPD_ACTIVITIES, CPD_DRIVE_DOCUMENTS } from './data/mockData';
-import type { ActivityItem, DriveDocument } from './types';
+import type { AcademicUnit, ActivityItem, DriveDocument } from './types';
 
 function isAdminUrl(): boolean {
   const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
@@ -36,6 +37,7 @@ export const AppContent: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<string>(() => (isAdminUrl() ? 'admin' : 'home'));
   const [selectedTool, setSelectedTool] = useState<string>('forms');
+  const [selectedUnit, setSelectedUnit] = useState<AcademicUnit | null>(null);
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
   const [portalSettings, setPortalSettings] = useState(() => getPortalSettings());
 
@@ -193,6 +195,11 @@ export const AppContent: React.FC = () => {
           setActiveTab={handleSetActiveTab}
           selectedTool={selectedTool}
           setSelectedTool={setSelectedTool}
+          selectedUnitId={selectedUnit?.id || null}
+          onSelectUnit={(unit) => {
+            setSelectedUnit(unit);
+            handleSetActiveTab('unit-preview');
+          }}
         />
 
         {/* Dynamic Main Body Content */}
@@ -222,6 +229,17 @@ export const AppContent: React.FC = () => {
             <ToolsHub
               selectedTool={selectedTool}
               setSelectedTool={setSelectedTool}
+            />
+          )}
+
+          {activeTab === 'unit-preview' && selectedUnit && (
+            <UnitUnderConstructionPage
+              unit={selectedUnit}
+              onBackHome={() => handleSetActiveTab('home')}
+              onViewAdvisors={() => {
+                handleSetActiveTab('tools');
+                setSelectedTool('advisors');
+              }}
             />
           )}
 

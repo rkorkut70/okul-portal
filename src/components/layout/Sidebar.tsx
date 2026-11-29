@@ -14,9 +14,7 @@ import {
   Layers,
   Clock,
   Globe,
-  Users,
-  Construction,
-  X
+  Users
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -24,16 +22,19 @@ interface SidebarProps {
   setActiveTab: (tab: string) => void;
   selectedTool: string;
   setSelectedTool: (tool: string) => void;
+  selectedUnitId?: string | null;
+  onSelectUnit?: (unit: AcademicUnit) => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   setActiveTab,
   selectedTool: _selectedTool,
-  setSelectedTool
+  setSelectedTool,
+  selectedUnitId,
+  onSelectUnit
 }) => {
   const [units, setUnits] = useState(() => getPortalUnits());
-  const [constructionUnit, setConstructionUnit] = useState<AcademicUnit | null>(null);
 
   useEffect(() => {
     const sync = () => setUnits(getPortalUnits());
@@ -94,7 +95,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {units.map((unit) => {
               const isCpd = unit.id === 'cpd';
               const isActive = unit.status === 'active';
-              const isSelected = activeTab === 'cpd' && isCpd;
+              const isSelected =
+                (activeTab === 'cpd' && isCpd) ||
+                (activeTab === 'unit-preview' && selectedUnitId === unit.id);
 
               return (
                 <button
@@ -102,8 +105,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={() => {
                     if (isCpd) {
                       setActiveTab('cpd');
-                    } else {
-                      setConstructionUnit(unit);
+                    } else if (onSelectUnit) {
+                      onSelectUnit(unit);
                     }
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition text-left cursor-pointer ${
@@ -245,83 +248,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </p>
         </div>
       </div>
-
-      {/* Yapım Aşamasında Bilgi Penceresi */}
-      {constructionUnit && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setConstructionUnit(null)}
-        >
-          <div
-            className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="bg-[#0f2942] text-white px-6 py-4 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center">
-                  <Construction className="w-5 h-5 text-amber-400" />
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                    {constructionUnit.code} • Planlanan Modül
-                  </span>
-                  <h3 className="text-sm font-bold leading-snug">
-                    {constructionUnit.name}
-                  </h3>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setConstructionUnit(null)}
-                aria-label="Kapat"
-                className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-4">
-              <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
-                <strong>Yapım Aşamasında:</strong> Bu akademik birim modülü şu anda yapım ve içerik hazırlık aşamasındadır. Tamamlandığında CPD Birimi gibi aktif olarak kullanıma açılacaktır.
-              </div>
-
-              {constructionUnit.description && (
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  {constructionUnit.description}
-                </p>
-              )}
-
-              {constructionUnit.managerName && (
-                <div className="text-xs text-slate-500 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
-                  <span className="font-semibold text-slate-700">Birim Sorumlusu:</span>{' '}
-                  {constructionUnit.managerName}
-                </div>
-              )}
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setConstructionUnit(null);
-                    setActiveTab('tools');
-                    setSelectedTool('advisors');
-                  }}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition active:scale-95 cursor-pointer"
-                >
-                  Kadro & Danışmanları Gör
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConstructionUnit(null)}
-                  className="min-h-[44px] px-5 py-2 rounded-xl bg-[#0f2942] hover:bg-[#173b5e] text-white text-xs font-semibold transition active:scale-95 cursor-pointer"
-                >
-                  Anladım
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
     </aside>
   );

@@ -7,6 +7,7 @@ import { AuthModal } from './components/auth/AuthModal';
 import { LoginPage } from './components/auth/LoginPage';
 import { AdminPanel } from './components/admin/AdminPanel';
 import { addAuditLog } from './utils/auditLog';
+import { getPortalSettings, PORTAL_CONFIG_EVENT } from './utils/portalConfig';
 import { HomeDashboard } from './components/dashboard/HomeDashboard';
 import { CpdModule } from './components/cpd/CpdModule';
 import { DriveDocumentBrowser } from './components/cpd/DriveDocumentBrowser';
@@ -36,6 +37,13 @@ export const AppContent: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>(() => (isAdminUrl() ? 'admin' : 'home'));
   const [selectedTool, setSelectedTool] = useState<string>('forms');
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
+  const [portalSettings, setPortalSettings] = useState(() => getPortalSettings());
+
+  useEffect(() => {
+    const syncSettings = () => setPortalSettings(getPortalSettings());
+    window.addEventListener(PORTAL_CONFIG_EVENT, syncSettings);
+    return () => window.removeEventListener(PORTAL_CONFIG_EVENT, syncSettings);
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -56,13 +64,23 @@ export const AppContent: React.FC = () => {
     };
   }, []);
 
-  // Excel'den gelen resmi faaliyetler her zaman güncel tutulur; kullanıcının arayüzden eklediği özel kayıtlar v2 anahtarında saklanır
+  // Resmi + özel CPD faaliyetleri v3 anahtarında düzenlenebilir şekilde saklanır
   const [activities, setActivities] = useState<ActivityItem[]>(() => {
-    localStorage.removeItem('adu_portal_activities');
-    const saved = localStorage.getItem('adu_portal_activities_v2');
-    if (saved) {
+    const savedV3 = localStorage.getItem('adu_portal_activities_v3');
+    if (savedV3) {
       try {
-        const parsed = JSON.parse(saved);
+        const parsed = JSON.parse(savedV3);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      } catch {
+        // fallback below
+      }
+    }
+    const savedV2 = localStorage.getItem('adu_portal_activities_v2');
+    if (savedV2) {
+      try {
+        const parsed = JSON.parse(savedV2);
         if (Array.isArray(parsed)) {
           const excelIds = new Set(CPD_ACTIVITIES.map(a => a.id));
           const customSaved = parsed.filter((a: ActivityItem) => !excelIds.has(a.id));
@@ -79,9 +97,7 @@ export const AppContent: React.FC = () => {
   const [documents] = useState<DriveDocument[]>(CPD_DRIVE_DOCUMENTS);
 
   useEffect(() => {
-    const excelIds = new Set(CPD_ACTIVITIES.map(a => a.id));
-    const customOnly = activities.filter(a => !excelIds.has(a.id));
-    localStorage.setItem('adu_portal_activities_v2', JSON.stringify(customOnly));
+    localStorage.setItem('adu_portal_activities_v3', JSON.stringify(activities));
   }, [activities]);
 
   const handleSetActiveTab = (tab: string) => {
@@ -122,12 +138,44 @@ export const AppContent: React.FC = () => {
     }
   };
 
+  const handleUpdateActivity = (updated: ActivityItem) => {
+    setActivities(prev => prev.map(a => (a.id === updated.id ? updated : a)));
+    if (user) {
+      addAuditLog({
+        userEmail: user.email,
+        userName: user.name,
+        userRole: user.role,
+        action: 'cpd_activity_edit',
+        description: `CPD faaliyeti güncellendi: ${updated.title}`,
+      });
+    }
+  };
+
+  const handleDeleteActivity = (id: string) => {
+    const target = activities.find(a => a.id === id);
+    setActivities(prev => prev.filter(a => a.id !== id));
+    if (user) {
+      addAuditLog({
+        userEmail: user.email,
+        userName: user.name,
+        userRole: user.role,
+        action: 'cpd_activity_delete',
+        description: `CPD faaliyeti silindi: ${target?.title || id}`,
+      });
+    }
+  };
+
   if (!isAuthenticated) {
     return <LoginPage />;
   }
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col text-slate-800">
+      {portalSettings.maintenanceEnabled && portalSettings.maintenanceMessage && (
+        <div className="bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 text-center border-b border-amber-500">
+          {portalSettings.maintenanceMessage}
+        </div>
+      )}
       
       {/* Sticky Header */}
       <Header
@@ -178,7 +226,12 @@ export const AppContent: React.FC = () => {
           )}
 
           {activeTab === 'admin' && (
-            <AdminPanel onBackToPortal={() => handleSetActiveTab('home')} />
+            <AdminPanel
+              onBackToPortal={() => handleSetActiveTab('home')}
+              activities={activities}
+              onUpdateActivity={handleUpdateActivity}
+              onDeleteActivity={handleDeleteActivity}
+            />
           )}
         </main>
 

@@ -7,6 +7,7 @@ export interface User {
   title: string;
   department: string;
   role: UserRole;
+  managedUnitId?: string;
   avatarUrl?: string;
   isFirstLogin?: boolean;
 }
@@ -88,7 +89,15 @@ export type AuditActionType =
   | 'register'
   | 'logout'
   | 'role_change'
+  | 'user_status_change'
+  | 'password_reset'
   | 'cpd_activity_add'
+  | 'cpd_activity_edit'
+  | 'cpd_activity_delete'
+  | 'announcement_change'
+  | 'unit_change'
+  | 'content_change'
+  | 'system_backup'
   | 'navigation';
 
 export interface AuditLogEntry {
@@ -108,7 +117,32 @@ export interface RegisteredUserRecord {
   title: string;
   department: string;
   role: UserRole;
+  managedUnitId?: string;
+  status?: 'active' | 'suspended';
   registeredAt: string;
   lastLoginAt: string;
   loginCount: number;
+}
+
+export interface PortalAnnouncement {
+  id: string;
+  title: string;
+  content: string;
+  level: 'info' | 'warning' | 'urgent';
+  createdAt: string;
+  isPinned: boolean;
+  isActive: boolean;
+}
+
+export interface PortalSettings {
+  maintenanceEnabled: boolean;
+  maintenanceMessage: string;
+}
+
+export interface UsefulLinkItem {
+  id: number;
+  title: string;
+  category: string;
+  url: string;
+  description: string;
 }

@@ -57,11 +57,42 @@ export function getStoredUserRole(email: string): UserRole | null {
   return found ? found.role : null;
 }
 
+export function getRegisteredUserRecord(email: string): RegisteredUserRecord | null {
+  const cleanEmail = email.trim().toLowerCase();
+  return getRegisteredUsers().find((u) => u.email.toLowerCase() === cleanEmail) || null;
+}
+
 export function updateRegisteredUserRole(email: string, role: UserRole): RegisteredUserRecord[] {
   const cleanEmail = email.trim().toLowerCase();
   const users = getRegisteredUsers();
   const updated = users.map((u) =>
     u.email.toLowerCase() === cleanEmail ? { ...u, role } : u
+  );
+  localStorage.setItem(USERS_REGISTRY_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+export function updateRegisteredUserStatus(
+  email: string,
+  status: 'active' | 'suspended'
+): RegisteredUserRecord[] {
+  const cleanEmail = email.trim().toLowerCase();
+  const users = getRegisteredUsers();
+  const updated = users.map((u) =>
+    u.email.toLowerCase() === cleanEmail ? { ...u, status } : u
+  );
+  localStorage.setItem(USERS_REGISTRY_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+export function updateRegisteredUserManagedUnit(
+  email: string,
+  managedUnitId: string | undefined
+): RegisteredUserRecord[] {
+  const cleanEmail = email.trim().toLowerCase();
+  const users = getRegisteredUsers();
+  const updated = users.map((u) =>
+    u.email.toLowerCase() === cleanEmail ? { ...u, managedUnitId } : u
   );
   localStorage.setItem(USERS_REGISTRY_KEY, JSON.stringify(updated));
   return updated;

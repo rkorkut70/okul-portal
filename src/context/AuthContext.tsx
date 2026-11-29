@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { User, UserRole } from '../types';
 import { ACADEMIC_STAFF, ADMINISTRATIVE_STAFF } from '../data/schoolData';
-import { upsertRegisteredUser, getStoredUserRole, addAuditLog } from '../utils/auditLog';
+import { upsertRegisteredUser, getStoredUserRole, getRegisteredUserRecord, addAuditLog } from '../utils/auditLog';
 
 const USER_STORAGE_KEY = 'adu_portal_user_v2';
 const CREDENTIALS_STORAGE_KEY = 'adu_portal_credentials_v1';
@@ -79,6 +79,12 @@ function saveCredential(email: string, password: string): void {
   localStorage.setItem(CREDENTIALS_STORAGE_KEY, JSON.stringify(creds));
 }
 
+export function resetUserCredential(email: string): void {
+  const creds = getStoredCredentials();
+  delete creds[email.trim().toLowerCase()];
+  localStorage.setItem(CREDENTIALS_STORAGE_KEY, JSON.stringify(creds));
+}
+
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
@@ -125,6 +131,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (!password) {
       return { success: false, message: 'Lütfen şifrenizi girin.' };
+    }
+
+    const existingRecord = getRegisteredUserRecord(cleanEmail);
+    if (existingRecord?.status === 'suspended') {
+      return {
+        success: false,
+        message: 'Hesabınız sistem yöneticisi tarafından askıya alınmıştır. Bilgi için yönetim ile iletişime geçin.'
+      };
     }
 
     const creds = getStoredCredentials();
@@ -180,6 +194,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail.endsWith('@adu.edu.tr')) {
       return { success: false, message: 'Yalnızca kurumsal "@adu.edu.tr" uzantılı e-posta adresleri ile kayıt yapılabilir.' };
+    }
+
+    const existingRecord = getRegisteredUserRecord(cleanEmail);
+    if (existingRecord?.status === 'suspended') {
+      return {
+        success: false,
+        message: 'Hesabınız sistem yöneticisi tarafından askıya alınmıştır. Yeni şifre oluşturulamaz.'
+      };
     }
 
     // Generate 6 digit verification code

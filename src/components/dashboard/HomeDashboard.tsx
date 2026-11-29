@@ -1,6 +1,12 @@
-import React, { useState } from 'react';
-import { ACADEMIC_UNITS, CPD_ACTIVITIES, CPD_DRIVE_DOCUMENTS } from '../../data/mockData';
-import { USEFUL_LINKS, ACADEMIC_UNITS_DATA, UNIT_DUTIES } from '../../data/schoolData';
+import React, { useState, useEffect } from 'react';
+import { CPD_ACTIVITIES, CPD_DRIVE_DOCUMENTS } from '../../data/mockData';
+import { ACADEMIC_UNITS_DATA, UNIT_DUTIES } from '../../data/schoolData';
+import {
+  getPortalAnnouncements,
+  getPortalUnits,
+  getPortalUsefulLinks,
+  PORTAL_CONFIG_EVENT,
+} from '../../utils/portalConfig';
 import { 
   GraduationCap, 
   HardDrive, 
@@ -13,7 +19,9 @@ import {
   Globe,
   X,
   Users,
-  Info
+  Info,
+  Megaphone,
+  Pin
 } from 'lucide-react';
 
 interface HomeDashboardProps {
@@ -27,6 +35,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   setSelectedTool,
 }) => {
   const [selectedUnitCode, setSelectedUnitCode] = useState<string | null>(null);
+  const [announcements, setAnnouncements] = useState(() => getPortalAnnouncements());
+  const [units, setUnits] = useState(() => getPortalUnits());
+  const [usefulLinks, setUsefulLinks] = useState(() => getPortalUsefulLinks());
+
+  useEffect(() => {
+    const sync = () => {
+      setAnnouncements(getPortalAnnouncements());
+      setUnits(getPortalUnits());
+      setUsefulLinks(getPortalUsefulLinks());
+    };
+    window.addEventListener(PORTAL_CONFIG_EVENT, sync);
+    return () => window.removeEventListener(PORTAL_CONFIG_EVENT, sync);
+  }, []);
+
+  const activeAnnouncements = [...announcements]
+    .filter((a) => a.isActive)
+    .sort((a, b) => Number(b.isPinned) - Number(a.isPinned));
 
   const recentActivities = CPD_ACTIVITIES.slice(0, 3);
   const pinnedDocs = CPD_DRIVE_DOCUMENTS.filter(d => d.isPinned).slice(0, 3);
@@ -90,6 +115,38 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   return (
     <div className="space-y-6">
+      {/* Admin Panelinden Yayınlanan Aktif Duyurular */}
+      {activeAnnouncements.length > 0 && (
+        <div className="space-y-2.5">
+          {activeAnnouncements.map((ann) => {
+            const levelStyle =
+              ann.level === 'urgent'
+                ? 'bg-rose-50 border-rose-200 text-rose-900'
+                : ann.level === 'warning'
+                ? 'bg-amber-50 border-amber-200 text-amber-950'
+                : 'bg-blue-50 border-blue-200 text-blue-950';
+            return (
+              <div
+                key={ann.id}
+                className={`p-3.5 sm:p-4 rounded-2xl border shadow-2xs flex items-start gap-3 ${levelStyle}`}
+              >
+                <Megaphone className="w-5 h-5 shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs sm:text-sm font-bold">{ann.title}</span>
+                    {ann.isPinned && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/70 border border-current/20">
+                        <Pin className="w-2.5 h-2.5" /> Sabit
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs mt-0.5 opacity-90">{ann.content}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Fast Shortcuts: 4 Pillars (Pusula & Piksel 2x2 Mobile / 4x1 Desktop Grid) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
@@ -184,7 +241,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
 
           <div className="space-y-2.5 sm:space-y-3">
-            {ACADEMIC_UNITS.map((unit) => {
+            {units.map((unit) => {
               const isCpd = unit.id === 'cpd';
               const excelUnit = ACADEMIC_UNITS_DATA.find(u => 
                 u.code === unit.code ||
@@ -344,12 +401,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 onClick={() => { setActiveTab('tools'); setSelectedTool('links'); }}
                 className="text-xs text-blue-700 hover:underline font-bold cursor-pointer"
               >
-                Tümü ({USEFUL_LINKS.length})
+                Tümü ({usefulLinks.length})
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              {USEFUL_LINKS.slice(0, 6).map((item) => (
+              {usefulLinks.slice(0, 6).map((item) => (
                 <a
                   key={item.id}
                   href={item.url}

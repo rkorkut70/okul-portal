@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { USEFUL_LINKS } from '../../data/schoolData';
+import React, { useState, useMemo, useEffect } from 'react';
+import { getPortalUsefulLinks, PORTAL_CONFIG_EVENT } from '../../utils/portalConfig';
 import { 
   ExternalLink, 
   Search, 
@@ -16,15 +16,22 @@ import {
 export const UsefulLinksView: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [usefulLinks, setUsefulLinks] = useState(() => getPortalUsefulLinks());
+
+  useEffect(() => {
+    const sync = () => setUsefulLinks(getPortalUsefulLinks());
+    window.addEventListener(PORTAL_CONFIG_EVENT, sync);
+    return () => window.removeEventListener(PORTAL_CONFIG_EVENT, sync);
+  }, []);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
-    USEFUL_LINKS.forEach(item => set.add(item.category));
+    usefulLinks.forEach(item => set.add(item.category));
     return ['all', ...Array.from(set)];
-  }, []);
+  }, [usefulLinks]);
 
   const filteredLinks = useMemo(() => {
-    return USEFUL_LINKS.filter(link => {
+    return usefulLinks.filter(link => {
       const matchesSearch = 
         link.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         link.description.toLowerCase().includes(searchQuery.toLowerCase());
@@ -67,7 +74,7 @@ export const UsefulLinksView: React.FC = () => {
           </div>
 
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/15 text-center min-w-[130px] self-start md:self-auto">
-            <div className="text-2xl font-black text-amber-400">{USEFUL_LINKS.length}</div>
+            <div className="text-2xl font-black text-amber-400">{usefulLinks.length}</div>
             <div className="text-[11px] text-blue-200 font-semibold">Kayıtlı Portal</div>
           </div>
         </div>

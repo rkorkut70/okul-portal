@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ACADEMIC_CALENDAR_EVENTS } from '../../data/mockData';
+import { getPortalCalendarEvents, PORTAL_CONFIG_EVENT } from '../../utils/portalConfig';
 import type { CalendarEvent } from '../../types';
 import { 
   Calendar as CalendarIcon, 
@@ -28,8 +28,19 @@ export const AcademicCalendarView: React.FC = () => {
         // ignore
       }
     }
-    return ACADEMIC_CALENDAR_EVENTS;
+    return getPortalCalendarEvents();
   });
+
+  useEffect(() => {
+    const sync = () => {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        setEvents(getPortalCalendarEvents());
+      }
+    };
+    window.addEventListener(PORTAL_CONFIG_EVENT, sync);
+    return () => window.removeEventListener(PORTAL_CONFIG_EVENT, sync);
+  }, []);
 
   const [selectedTerm, setSelectedTerm] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');

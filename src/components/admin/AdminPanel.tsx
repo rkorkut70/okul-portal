@@ -15,20 +15,40 @@ import {
   LogOut,
   Compass,
   KeyRound,
+  Megaphone,
+  Layers,
+  Database,
+  RotateCcw,
+  Ban,
+  CheckCircle2,
+  Edit3,
+  Globe,
 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, resetUserCredential } from '../../context/AuthContext';
 import {
   getRegisteredUsers,
   getAuditLogs,
   updateRegisteredUserRole,
+  updateRegisteredUserStatus,
+  updateRegisteredUserManagedUnit,
   clearAuditLogs,
   addAuditLog,
 } from '../../utils/auditLog';
-import type { AuditActionType, AuditLogEntry, RegisteredUserRecord, UserRole } from '../../types';
+import { getPortalUnits } from '../../utils/portalConfig';
+import { AdminAnnouncementsTab } from './AdminAnnouncementsTab';
+import { AdminUnitsAndContentTab } from './AdminUnitsAndContentTab';
+import { AdminBackupTab } from './AdminBackupTab';
+import type {
+  ActivityItem,
+  AuditActionType,
+  AuditLogEntry,
+  RegisteredUserRecord,
+  UserRole,
+} from '../../types';
 
 const ROLE_LABELS: Record<UserRole, string> = {
   admin: 'Sistem Yöneticisi (Admin)',
-  cpd_manager: 'CPD Birim Sorumlusu',
+  cpd_manager: 'Birim Sorumlusu',
   instructor: 'Öğretim Elemanı',
 };
 
@@ -62,10 +82,50 @@ const ACTION_META: Record<
     badgeClass: 'bg-amber-100 text-amber-900 border-amber-200',
     Icon: ShieldCheck,
   },
+  user_status_change: {
+    label: 'Hesap Durumu',
+    badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+    Icon: Ban,
+  },
+  password_reset: {
+    label: 'Şifre Sıfırlama',
+    badgeClass: 'bg-orange-100 text-orange-800 border-orange-200',
+    Icon: RotateCcw,
+  },
   cpd_activity_add: {
     label: 'CPD Faaliyeti',
     badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
     Icon: FilePlus2,
+  },
+  cpd_activity_edit: {
+    label: 'Faaliyet Düzenleme',
+    badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+    Icon: Edit3,
+  },
+  cpd_activity_delete: {
+    label: 'Faaliyet Silme',
+    badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+    Icon: Trash2,
+  },
+  announcement_change: {
+    label: 'Duyuru / Şerit',
+    badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
+    Icon: Megaphone,
+  },
+  unit_change: {
+    label: 'Birim Ayarı',
+    badgeClass: 'bg-purple-100 text-purple-800 border-purple-200',
+    Icon: Layers,
+  },
+  content_change: {
+    label: 'İçerik / Link',
+    badgeClass: 'bg-teal-100 text-teal-800 border-teal-200',
+    Icon: Globe,
+  },
+  system_backup: {
+    label: 'Yedekleme',
+    badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+    Icon: Database,
   },
   navigation: {
     label: 'Modül Gezintisi',
@@ -90,15 +150,26 @@ function formatDateTime(iso: string): string {
 
 interface AdminPanelProps {
   onBackToPortal?: () => void;
+  activities: ActivityItem[];
+  onUpdateActivity: (activity: ActivityItem) => void;
+  onDeleteActivity: (id: string) => void;
 }
 
-export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
+export const AdminPanel: React.FC<AdminPanelProps> = ({
+  onBackToPortal,
+  activities,
+  onUpdateActivity,
+  onDeleteActivity,
+}) => {
   const { user, switchRole } = useAuth();
-  const [activeSubTab, setActiveSubTab] = useState<'users' | 'logins' | 'activities'>('users');
+  const [activeSubTab, setActiveSubTab] = useState<
+    'users' | 'announcements' | 'content' | 'logins' | 'activities' | 'backup'
+  >('users');
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
   const [actionFilter, setActionFilter] = useState<'all' | AuditActionType>('all');
   const [refreshTick, setRefreshTick] = useState(0);
+  const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
 
   const users = useMemo<RegisteredUserRecord[]>(() => {
     void refreshTick;
@@ -108,6 +179,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
   const logs = useMemo<AuditLogEntry[]>(() => {
     void refreshTick;
     return getAuditLogs();
+  }, [refreshTick]);
+
+  const units = useMemo(() => {
+    void refreshTick;
+    return getPortalUnits();
   }, [refreshTick]);
 
   if (user?.role !== 'admin') {
@@ -133,6 +209,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
     );
   }
 
+  const showToast = (msg: string) => {
+    setFeedbackMsg(msg);
+    setTimeout(() => setFeedbackMsg(null), 3500);
+  };
+
   const totalLogins = users.reduce((acc, u) => acc + (u.loginCount || 0), 0);
   const todayPrefix = new Date().toISOString().slice(0, 10);
   const todayLogsCount = logs.filter((l) => l.timestamp.startsWith(todayPrefix)).length;
@@ -149,10 +230,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
     return matchesRole && matchesSearch;
   });
 
-  const loginLogs = logs.filter((l) => l.action === 'login' || l.action === 'register' || l.action === 'logout');
+  const loginLogs = logs.filter(
+    (l) => l.action === 'login' || l.action === 'register' || l.action === 'logout'
+  );
 
   const filteredLogs = (activeSubTab === 'logins' ? loginLogs : logs).filter((l) => {
-    const matchesAction = activeSubTab === 'logins' || actionFilter === 'all' || l.action === actionFilter;
+    const matchesAction =
+      activeSubTab === 'logins' || actionFilter === 'all' || l.action === actionFilter;
     const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
       !q ||
@@ -175,6 +259,54 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
       switchRole(newRole);
     }
     setRefreshTick((t) => t + 1);
+    showToast(`${targetName} rolü güncellendi.`);
+  };
+
+  const handleUnitAssign = (targetEmail: string, targetName: string, unitId: string) => {
+    updateRegisteredUserManagedUnit(targetEmail, unitId || undefined);
+    addAuditLog({
+      userEmail: user.email,
+      userName: user.name,
+      userRole: user.role,
+      action: 'unit_change',
+      description: `${targetName} sorumlu birimi güncellendi: ${unitId || 'Atanmadı'}`,
+    });
+    setRefreshTick((t) => t + 1);
+    showToast(`${targetName} birim ataması kaydedildi.`);
+  };
+
+  const handleToggleStatus = (u: RegisteredUserRecord) => {
+    if (u.email.toLowerCase() === user.email.toLowerCase()) {
+      showToast('Kendi admin hesabınızı askıya alamazsınız.');
+      return;
+    }
+    const nextStatus: 'active' | 'suspended' = u.status === 'suspended' ? 'active' : 'suspended';
+    updateRegisteredUserStatus(u.email, nextStatus);
+    addAuditLog({
+      userEmail: user.email,
+      userName: user.name,
+      userRole: user.role,
+      action: 'user_status_change',
+      description: `${u.name} (${u.email}) hesap durumu "${nextStatus === 'active' ? 'Aktif' : 'Askıda'}" yapıldı`,
+    });
+    setRefreshTick((t) => t + 1);
+    showToast(`${u.name} hesabı ${nextStatus === 'active' ? 'aktifleştirildi' : 'askıya alındı'}.`);
+  };
+
+  const handleResetPassword = (u: RegisteredUserRecord) => {
+    if (!window.confirm(`${u.name} (${u.email}) kullanıcısının şifresi sıfırlansın mı? Kullanıcı bir sonraki girişte "İlk Kez Giriş / Şifre Belirle" adımından yeni şifre oluşturabilir.`)) {
+      return;
+    }
+    resetUserCredential(u.email);
+    addAuditLog({
+      userEmail: user.email,
+      userName: user.name,
+      userRole: user.role,
+      action: 'password_reset',
+      description: `${u.name} (${u.email}) kullanıcısının şifresi sıfırlandı`,
+    });
+    setRefreshTick((t) => t + 1);
+    showToast(`${u.name} şifresi sıfırlandı.`);
   };
 
   const handleExportCsv = () => {
@@ -225,19 +357,30 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
                 Admin Paneli
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
-                Portal kullanıcı bilgileri, yetki rolleri, oturum girişleri ve sistem içi aktiviteler burada kayıt altına alınır.
+                Kullanıcı yetkileri, duyurular, akademik birimler, içerikler, giriş/aktivite kayıtları ve sistem yedekleri.
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setRefreshTick((t) => t + 1)}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition active:scale-95 cursor-pointer self-start md:self-auto"
-          >
-            <RefreshCw className="w-4 h-4" />
-            <span>Kayıtları Yenile</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+            {onBackToPortal && (
+              <button
+                type="button"
+                onClick={onBackToPortal}
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-[#0f2942] hover:bg-[#173b5e] text-white text-xs font-semibold transition active:scale-95 cursor-pointer"
+              >
+                <span>Portala Dön</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setRefreshTick((t) => t + 1)}
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition active:scale-95 cursor-pointer"
+            >
+              <RefreshCw className="w-4 h-4" />
+              <span>Yenile</span>
+            </button>
+          </div>
         </div>
 
         {/* Özet KPI Kartları */}
@@ -276,118 +419,116 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
         </div>
 
         {/* Alt Sekmeler */}
-        <div className="flex items-center gap-2 border-t border-slate-100 mt-5 pt-4 overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('users')}
-            className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition active:scale-95 cursor-pointer ${
-              activeSubTab === 'users'
-                ? 'bg-[#0f2942] text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Users className="w-4 h-4" />
-            <span>Kullanıcı Bilgileri ({users.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('logins')}
-            className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition active:scale-95 cursor-pointer ${
-              activeSubTab === 'logins'
-                ? 'bg-[#0f2942] text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <LogIn className="w-4 h-4" />
-            <span>Giriş Kayıtları ({loginLogs.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('activities')}
-            className={`inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition active:scale-95 cursor-pointer ${
-              activeSubTab === 'activities'
-                ? 'bg-[#0f2942] text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Activity className="w-4 h-4" />
-            <span>Tüm Aktiviteler ({logs.length})</span>
-          </button>
+        <div className="flex items-center gap-1.5 border-t border-slate-100 mt-5 pt-4 overflow-x-auto no-scrollbar">
+          {[
+            { id: 'users', label: `Kullanıcılar (${users.length})`, Icon: Users },
+            { id: 'announcements', label: 'Duyurular & Bakım', Icon: Megaphone },
+            { id: 'content', label: 'Birimler & İçerik', Icon: Layers },
+            { id: 'logins', label: `Girişler (${loginLogs.length})`, Icon: LogIn },
+            { id: 'activities', label: `Aktiviteler (${logs.length})`, Icon: Activity },
+            { id: 'backup', label: 'Yedekleme', Icon: Database },
+          ].map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setActiveSubTab(id as typeof activeSubTab)}
+              className={`inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition active:scale-95 cursor-pointer ${
+                activeSubTab === id
+                  ? 'bg-[#0f2942] text-white shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Filtre ve Arama Çubuğu */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={
-              activeSubTab === 'users'
-                ? 'Ad, e-posta, unvan veya birim ara...'
-                : 'Kullanıcı adı, e-posta veya işlem açıklaması ara...'
-            }
-            className="w-full min-h-[44px] pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20"
-          />
+      {feedbackMsg && (
+        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{feedbackMsg}</span>
         </div>
+      )}
 
-        {activeSubTab === 'users' ? (
-          <select
-            value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value as 'all' | UserRole)}
-            aria-label="Rol filtresi"
-            className="min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20"
-          >
-            <option value="all">Tüm Roller</option>
-            <option value="admin">Sistem Yöneticisi (Admin)</option>
-            <option value="cpd_manager">CPD Birim Sorumlusu</option>
-            <option value="instructor">Öğretim Elemanı</option>
-          </select>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            {activeSubTab === 'activities' && (
-              <select
-                value={actionFilter}
-                onChange={(e) => setActionFilter(e.target.value as 'all' | AuditActionType)}
-                aria-label="İşlem türü filtresi"
-                className="min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20"
-              >
-                <option value="all">Tüm İşlemler</option>
-                <option value="login">Giriş</option>
-                <option value="register">İlk Kayıt</option>
-                <option value="logout">Çıkış</option>
-                <option value="cpd_activity_add">CPD Faaliyeti</option>
-                <option value="navigation">Modül Gezintisi</option>
-                <option value="role_change">Yetki Değişikliği</option>
-              </select>
-            )}
-
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition active:scale-95 cursor-pointer"
-            >
-              <Download className="w-4 h-4" />
-              <span>CSV İndir</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleClearLogs}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition active:scale-95 cursor-pointer"
-            >
-              <Trash2 className="w-4 h-4" />
-              <span>Temizle</span>
-            </button>
+      {/* Arama ve Filtre Çubuğu (Kullanıcı / Log sekmelerinde) */}
+      {(activeSubTab === 'users' || activeSubTab === 'logins' || activeSubTab === 'activities') && (
+        <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                activeSubTab === 'users'
+                  ? 'Ad, e-posta, unvan veya birim ara...'
+                  : 'Kullanıcı adı, e-posta veya işlem açıklaması ara...'
+              }
+              className="w-full min-h-[44px] pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20"
+            />
           </div>
-        )}
-      </div>
 
-      {/* KULLANICI BİLGİLERİ TABLOSU */}
+          {activeSubTab === 'users' ? (
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value as 'all' | UserRole)}
+              aria-label="Rol filtresi"
+              className="min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700"
+            >
+              <option value="all">Tüm Roller</option>
+              <option value="admin">Sistem Yöneticisi (Admin)</option>
+              <option value="cpd_manager">Birim Sorumlusu</option>
+              <option value="instructor">Öğretim Elemanı</option>
+            </select>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              {activeSubTab === 'activities' && (
+                <select
+                  value={actionFilter}
+                  onChange={(e) => setActionFilter(e.target.value as 'all' | AuditActionType)}
+                  aria-label="İşlem türü filtresi"
+                  className="min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700"
+                >
+                  <option value="all">Tüm İşlemler</option>
+                  <option value="login">Giriş</option>
+                  <option value="register">İlk Kayıt</option>
+                  <option value="logout">Çıkış</option>
+                  <option value="cpd_activity_add">CPD Faaliyeti</option>
+                  <option value="announcement_change">Duyuru / Şerit</option>
+                  <option value="unit_change">Birim Ayarı</option>
+                  <option value="content_change">İçerik / Link</option>
+                  <option value="role_change">Yetki Değişikliği</option>
+                  <option value="password_reset">Şifre Sıfırlama</option>
+                  <option value="user_status_change">Hesap Durumu</option>
+                  <option value="navigation">Modül Gezintisi</option>
+                </select>
+              )}
+
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition active:scale-95 cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                <span>CSV İndir</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleClearLogs}
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition active:scale-95 cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Temizle</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 1. KULLANICI BİLGİLERİ TABLOSU */}
       {activeSubTab === 'users' && (
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
           {filteredUsers.length === 0 ? (
@@ -400,52 +541,106 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     <th className="py-3.5 px-4">Kullanıcı</th>
-                    <th className="py-3.5 px-4">Birim / Görev Yeri</th>
-                    <th className="py-3.5 px-4">Yetki Rolü</th>
-                    <th className="py-3.5 px-4">Giriş Sayısı</th>
-                    <th className="py-3.5 px-4">Son Giriş</th>
+                    <th className="py-3.5 px-4">Yetki & Sorumlu Birim</th>
+                    <th className="py-3.5 px-4">Durum & Giriş</th>
+                    <th className="py-3.5 px-4">İşlemler</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">
-                  {filteredUsers.map((u) => (
-                    <tr key={u.email} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-full bg-[#0f2942] text-white font-bold flex items-center justify-center shrink-0">
-                            {u.name.charAt(0)}
-                          </div>
-                          <div>
-                            <div className="font-bold text-slate-900">
-                              {u.title} {u.name}
+                  {filteredUsers.map((u) => {
+                    const isSuspended = u.status === 'suspended';
+                    return (
+                      <tr key={u.email} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="py-3.5 px-4">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-full bg-[#0f2942] text-white font-bold flex items-center justify-center shrink-0">
+                              {u.name.charAt(0)}
                             </div>
-                            <div className="text-[11px] text-slate-500">{u.email}</div>
+                            <div>
+                              <div className="font-bold text-slate-900">
+                                {u.title} {u.name}
+                              </div>
+                              <div className="text-[11px] text-slate-500">{u.email}</div>
+                              <div className="text-[10px] text-slate-400">{u.department}</div>
+                            </div>
                           </div>
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-600">{u.department}</td>
-                      <td className="py-3.5 px-4">
-                        <select
-                          value={u.role}
-                          onChange={(e) => handleRoleUpdate(u.email, u.name, e.target.value as UserRole)}
-                          aria-label={`${u.name} rol seçimi`}
-                          className={`min-h-[38px] px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer ${ROLE_BADGE_CLASSES[u.role]}`}
-                        >
-                          <option value="instructor">Öğretim Elemanı</option>
-                          <option value="cpd_manager">CPD Birim Sorumlusu</option>
-                          <option value="admin">Sistem Yöneticisi (Admin)</option>
-                        </select>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-bold">
-                          <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-                          {u.loginCount}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap">
-                        {formatDateTime(u.lastLoginAt)}
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                        <td className="py-3.5 px-4 space-y-1.5">
+                          <select
+                            value={u.role}
+                            onChange={(e) =>
+                              handleRoleUpdate(u.email, u.name, e.target.value as UserRole)
+                            }
+                            aria-label={`${u.name} rol seçimi`}
+                            className={`min-h-[36px] px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer block ${ROLE_BADGE_CLASSES[u.role]}`}
+                          >
+                            <option value="instructor">Öğretim Elemanı</option>
+                            <option value="cpd_manager">Birim Sorumlusu</option>
+                            <option value="admin">Sistem Yöneticisi (Admin)</option>
+                          </select>
+
+                          {u.role === 'cpd_manager' && (
+                            <select
+                              value={u.managedUnitId || 'cpd'}
+                              onChange={(e) => handleUnitAssign(u.email, u.name, e.target.value)}
+                              aria-label={`${u.name} sorumlu birim`}
+                              className="min-h-[32px] px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] text-slate-700 block"
+                            >
+                              {units.map((unit) => (
+                                <option key={unit.id} value={unit.id}>
+                                  Birim: {unit.code} ({unit.shortName})
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 space-y-1">
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                              isSuspended
+                                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            }`}
+                          >
+                            {isSuspended ? 'Askıda' : 'Aktif'}
+                          </span>
+                          <div className="flex items-center gap-1 text-[11px] text-slate-600 font-semibold">
+                            <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>{u.loginCount} giriş</span>
+                          </div>
+                          <div className="text-[10px] text-slate-400 whitespace-nowrap">
+                            {formatDateTime(u.lastLoginAt)}
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleResetPassword(u)}
+                              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-semibold cursor-pointer"
+                              title="Şifreyi sıfırla (ilk girişe döndür)"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              <span>Şifre Sıfırla</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStatus(u)}
+                              className={`inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
+                                isSuspended
+                                  ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                                  : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+                              }`}
+                            >
+                              <Ban className="w-3.5 h-3.5" />
+                              <span>{isSuspended ? 'Aktifleştir' : 'Askıya Al'}</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -453,7 +648,26 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
         </div>
       )}
 
-      {/* GİRİŞ VE AKTİVİTE KAYITLARI */}
+      {/* 2. DUYURULAR & BAKIM MODU */}
+      {activeSubTab === 'announcements' && (
+        <AdminAnnouncementsTab
+          currentUser={user}
+          onChanged={() => setRefreshTick((t) => t + 1)}
+        />
+      )}
+
+      {/* 3. BİRİMLER & İÇERİK YÖNETİMİ */}
+      {activeSubTab === 'content' && (
+        <AdminUnitsAndContentTab
+          currentUser={user}
+          activities={activities}
+          onUpdateActivity={onUpdateActivity}
+          onDeleteActivity={onDeleteActivity}
+          onChanged={() => setRefreshTick((t) => t + 1)}
+        />
+      )}
+
+      {/* 4 & 5. GİRİŞ VE AKTİVİTE KAYITLARI */}
       {(activeSubTab === 'logins' || activeSubTab === 'activities') && (
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
           {filteredLogs.length === 0 ? (
@@ -471,14 +685,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
                     className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-slate-50/70 transition-colors"
                   >
                     <div className="flex items-start gap-3">
-                      <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${meta.badgeClass}`}>
+                      <div
+                        className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${meta.badgeClass}`}
+                      >
                         <Icon className="w-4 h-4" />
                       </div>
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-xs font-bold text-slate-900">{log.userName}</span>
                           <span className="text-[11px] text-slate-500">{log.userEmail}</span>
-                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${ROLE_BADGE_CLASSES[log.userRole]}`}>
+                          <span
+                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${ROLE_BADGE_CLASSES[log.userRole]}`}
+                          >
                             {ROLE_LABELS[log.userRole]}
                           </span>
                         </div>
@@ -487,7 +705,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
                     </div>
 
                     <div className="flex items-center gap-2 sm:flex-col sm:items-end shrink-0 pl-12 sm:pl-0">
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${meta.badgeClass}`}>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${meta.badgeClass}`}
+                      >
                         {meta.label}
                       </span>
                       <span className="text-[11px] text-slate-400 whitespace-nowrap">
@@ -500,6 +720,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
             </div>
           )}
         </div>
+      )}
+
+      {/* 6. SİSTEM YEDEKLEME */}
+      {activeSubTab === 'backup' && (
+        <AdminBackupTab
+          currentUser={user}
+          onRestored={() => setRefreshTick((t) => t + 1)}
+        />
       )}
     </div>
   );

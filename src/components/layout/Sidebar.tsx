@@ -1,5 +1,5 @@
-import React from 'react';
-import { ACADEMIC_UNITS } from '../../data/mockData';
+import React, { useState, useEffect } from 'react';
+import { getPortalUnits, PORTAL_CONFIG_EVENT } from '../../utils/portalConfig';
 import { 
   Home, 
   GraduationCap, 
@@ -29,6 +29,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   selectedTool: _selectedTool,
   setSelectedTool
 }) => {
+  const [units, setUnits] = useState(() => getPortalUnits());
+
+  useEffect(() => {
+    const sync = () => setUnits(getPortalUnits());
+    window.addEventListener(PORTAL_CONFIG_EVENT, sync);
+    return () => window.removeEventListener(PORTAL_CONFIG_EVENT, sync);
+  }, []);
+
   return (
     <aside className="w-64 bg-white border-r border-slate-200 hidden md:flex md:flex-col justify-between h-[calc(100vh-5rem)] sticky top-20 select-none overflow-y-auto">
       <div className="p-4 space-y-6">
@@ -79,8 +87,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <Layers className="w-3 h-3 text-slate-400" />
           </div>
           <div className="space-y-1">
-            {ACADEMIC_UNITS.map((unit) => {
+            {units.map((unit) => {
               const isCpd = unit.id === 'cpd';
+              const isActive = unit.status === 'active';
               const isSelected = activeTab === 'cpd' && isCpd;
 
               return (
@@ -97,7 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition text-left cursor-pointer ${
                     isSelected
                       ? 'bg-blue-50 text-blue-800 font-semibold border-l-4 border-blue-700'
-                      : isCpd
+                      : isActive
                       ? 'text-slate-700 hover:bg-slate-100'
                       : 'text-slate-600 hover:bg-slate-50'
                   }`}
@@ -108,7 +117,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     </span>
                     <span className="font-medium truncate">{unit.name.split(' (')[0]}</span>
                   </div>
-                  {isCpd ? (
+                  {isActive ? (
                     <span className="text-[10px] text-blue-600 font-bold bg-blue-100 px-1.5 py-0.5 rounded">
                       Canlı
                     </span>

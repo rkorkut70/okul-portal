@@ -103,10 +103,10 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
 
   return (
     <div className="space-y-6">
-      {/* Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 rounded-3xl p-4 sm:p-6 text-white shadow-md relative overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
+      {/* Banner & Alt Sekme Çubuğu */}
+      <div className="bg-gradient-to-r from-[#0f2942] via-blue-950 to-indigo-950 rounded-3xl p-5 sm:p-6 text-white shadow-md">
+        <div className="flex flex-col gap-4">
+          <div className="space-y-1.5">
             <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-blue-800/80 text-[11px] font-bold text-blue-200 border border-blue-700/50">
               <Users className="w-3.5 h-3.5 text-blue-300" />
               <span>Akademik Personel, Dahili Rehber ve Kurullar</span>
@@ -114,63 +114,37 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
             <h2 className="text-lg sm:text-2xl font-black tracking-tight text-white">
               Kadro, Telefon Rehberi ve Kurullar
             </h2>
-            <p className="text-xs text-blue-200/80 max-w-xl leading-relaxed">
+            <p className="text-xs text-blue-200/80 max-w-2xl leading-relaxed">
               Öğretim elemanları, santral/idari dahili telefonlar, şube danışmanları, birim görev tanımları ve kurullar.
             </p>
           </div>
 
-          {/* Subtabs (Pusula & Piksel Mobil Ergonomi) */}
-          <div className="flex items-center p-1 bg-white/10 backdrop-blur-md rounded-2xl border border-white/15 overflow-x-auto no-scrollbar -mx-1 px-1 sm:mx-0 sm:px-1">
-            <button
-              onClick={() => setActiveSubTab('staff')}
-              className={`px-3 sm:px-3.5 py-2 sm:py-2.5 min-h-[40px] sm:min-h-[42px] rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer active:scale-95 ${
-                activeSubTab === 'staff'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-white/80 hover:text-white'
-              }`}
-            >
-              Akademik Kadro ({ACADEMIC_STAFF.length})
-            </button>
-            <button
-              onClick={() => setActiveSubTab('phones')}
-              className={`px-3 sm:px-3.5 py-2 sm:py-2.5 min-h-[40px] sm:min-h-[42px] rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer active:scale-95 ${
-                activeSubTab === 'phones'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-white/80 hover:text-white'
-              }`}
-            >
-              Telefon Rehberi ({PHONE_DIRECTORY.length})
-            </button>
-            <button
-              onClick={() => setActiveSubTab('advisors')}
-              className={`px-3 sm:px-3.5 py-2 sm:py-2.5 min-h-[40px] sm:min-h-[42px] rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer active:scale-95 ${
-                activeSubTab === 'advisors'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-white/80 hover:text-white'
-              }`}
-            >
-              Danışmanlar ({BRANCH_ADVISORS.length})
-            </button>
-            <button
-              onClick={() => setActiveSubTab('duties')}
-              className={`px-3 sm:px-3.5 py-2 sm:py-2.5 min-h-[40px] sm:min-h-[42px] rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer active:scale-95 ${
-                activeSubTab === 'duties'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-white/80 hover:text-white'
-              }`}
-            >
-              Birim Görev Tanımları
-            </button>
-            <button
-              onClick={() => setActiveSubTab('boards')}
-              className={`px-3 sm:px-3.5 py-2 sm:py-2.5 min-h-[40px] sm:min-h-[42px] rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer active:scale-95 ${
-                activeSubTab === 'boards'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-white/80 hover:text-white'
-              }`}
-            >
-              Kurullar
-            </button>
+          {/* Alt Sekmeler — Taşmayı önleyen responsive wrap düzeni */}
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/15">
+            {[
+              { id: 'staff', label: `Akademik Kadro (${ACADEMIC_STAFF.length})`, Icon: Users },
+              { id: 'phones', label: `Telefon Rehberi (${PHONE_DIRECTORY.length})`, Icon: PhoneCall },
+              { id: 'advisors', label: `Danışmanlar (${BRANCH_ADVISORS.length})`, Icon: UserCheck },
+              { id: 'duties', label: 'Birim Görev Tanımları', Icon: Layers },
+              { id: 'boards', label: 'Kurullar', Icon: ShieldCheck },
+            ].map(({ id, label, Icon }) => {
+              const active = activeSubTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActiveSubTab(id as typeof activeSubTab)}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[42px] rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
+                    active
+                      ? 'bg-white text-[#0f2942] shadow-sm'
+                      : 'bg-white/10 text-white/90 hover:bg-white/20 border border-white/10'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-blue-700' : 'text-amber-300'}`} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -192,7 +166,7 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
             </div>
 
             <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-              <div className="flex items-center p-0.5 bg-slate-100 rounded-xl">
+              <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl">
                 <button
                   onClick={() => setFilterDuty('all')}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
@@ -219,7 +193,7 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
                 </button>
               </div>
 
-              <div className="flex items-center p-0.5 bg-slate-100 rounded-xl">
+              <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl">
                 {['all', 'İngilizce', 'Fransızca', 'Almanca'].map((lang) => (
                   <button
                     key={lang}

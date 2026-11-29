@@ -88,7 +88,11 @@ function formatDateTime(iso: string): string {
   }
 }
 
-export const AdminPanel: React.FC = () => {
+interface AdminPanelProps {
+  onBackToPortal?: () => void;
+}
+
+export const AdminPanel: React.FC<AdminPanelProps> = ({ onBackToPortal }) => {
   const { user, switchRole } = useAuth();
   const [activeSubTab, setActiveSubTab] = useState<'users' | 'logins' | 'activities'>('users');
   const [searchQuery, setSearchQuery] = useState('');
@@ -116,6 +120,15 @@ export const AdminPanel: React.FC = () => {
         <p className="text-sm text-slate-500 max-w-md mx-auto">
           Bu alan yalnızca Sistem Yöneticisi (Admin) yetkisine sahip kullanıcılar tarafından görüntülenebilir.
         </p>
+        {onBackToPortal && (
+          <button
+            type="button"
+            onClick={onBackToPortal}
+            className="mt-2 inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-xl bg-[#0f2942] hover:bg-[#173b5e] text-white text-xs font-semibold transition active:scale-95 cursor-pointer"
+          >
+            Portala Dön
+          </button>
+        )}
       </div>
     );
   }

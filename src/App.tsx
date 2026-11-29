@@ -14,11 +14,47 @@ import { ToolsHub } from './components/tools/ToolsHub';
 import { CPD_ACTIVITIES, CPD_DRIVE_DOCUMENTS } from './data/mockData';
 import type { ActivityItem, DriveDocument } from './types';
 
+function isAdminUrl(): boolean {
+  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  const routeParam = new URLSearchParams(window.location.search).get('route')?.toLowerCase();
+  return path.endsWith('/admin') || hash === 'admin' || routeParam === '/admin' || routeParam === 'admin';
+}
+
+function getBasePath(): string {
+  const path = window.location.pathname;
+  if (path.replace(/\/+$/, '').toLowerCase().endsWith('/admin')) {
+    const trimmed = path.replace(/\/+$/, '');
+    const withoutAdmin = trimmed.slice(0, -'/admin'.length);
+    return withoutAdmin ? `${withoutAdmin}/` : '/';
+  }
+  return path.endsWith('/') ? path : `${path}/`;
+}
+
 export const AppContent: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
-  const [activeTab, setActiveTab] = useState<string>('home');
+  const [activeTab, setActiveTab] = useState<string>(() => (isAdminUrl() ? 'admin' : 'home'));
   const [selectedTool, setSelectedTool] = useState<string>('forms');
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('route')?.toLowerCase() === '/admin') {
+      const basePath = getBasePath();
+      window.history.replaceState(null, '', `${basePath}admin`);
+      setActiveTab('admin');
+    }
+
+    const syncFromUrl = () => {
+      setActiveTab(isAdminUrl() ? 'admin' : 'home');
+    };
+    window.addEventListener('popstate', syncFromUrl);
+    window.addEventListener('hashchange', syncFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncFromUrl);
+      window.removeEventListener('hashchange', syncFromUrl);
+    };
+  }, []);
 
   // Excel'den gelen resmi faaliyetler her zaman güncel tutulur; kullanıcının arayüzden eklediği özel kayıtlar v2 anahtarında saklanır
   const [activities, setActivities] = useState<ActivityItem[]>(() => {
@@ -50,6 +86,11 @@ export const AppContent: React.FC = () => {
 
   const handleSetActiveTab = (tab: string) => {
     setActiveTab(tab);
+    if (tab === 'admin' && !isAdminUrl()) {
+      window.history.pushState(null, '', `${getBasePath()}admin`);
+    } else if (tab !== 'admin' && isAdminUrl()) {
+      window.history.pushState(null, '', getBasePath());
+    }
     if (user && tab !== activeTab) {
       const tabLabels: Record<string, string> = {
         home: 'Genel Bakış & Pano',
@@ -136,7 +177,9 @@ export const AppContent: React.FC = () => {
             />
           )}
 
-          {activeTab === 'admin' && <AdminPanel />}
+          {activeTab === 'admin' && (
+            <AdminPanel onBackToPortal={() => handleSetActiveTab('home')} />
+          )}
         </main>
 
       </div>

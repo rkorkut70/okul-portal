@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ADÜ YDYO Portal</title>
+    <script>
+      (function () {
+        var path = window.location.pathname;
+        var hash = window.location.hash;
+        var segments = path.split('/').filter(Boolean);
+        var last = segments[segments.length - 1];
+        if (last && last.toLowerCase() === 'admin') {
+          var baseSegments = segments.slice(0, -1);
+          var basePath = '/' + (baseSegments.length ? baseSegments.join('/') + '/' : '');
+          window.location.replace(basePath + '?route=/admin' + (hash || ''));
+        } else {
+          var fallbackBase = segments[0] === 'okul-portal' ? '/okul-portal/' : '/';
+          window.location.replace(fallbackBase + (hash || ''));
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

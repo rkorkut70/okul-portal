@@ -450,14 +450,14 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
             {filteredAdvisors.map((item, idx) => (
               <div 
                 key={idx}
-                className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-blue-400 hover:shadow-md transition space-y-3"
+                className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-blue-400 hover:shadow-md transition space-y-3"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <span className="font-mono font-bold text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg border border-slate-200">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center space-x-2 min-w-0">
+                    <span className="font-mono font-bold text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg border border-slate-200 shrink-0">
                       {item.obisCode}
                     </span>
-                    <span className="font-black text-sm text-slate-900">
+                    <span className="font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-lg bg-teal-600 text-white shadow-2xs tracking-wide truncate">
                       {item.branch}
                     </span>
                   </div>

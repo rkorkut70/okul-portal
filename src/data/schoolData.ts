@@ -1071,30 +1071,36 @@ export const MANAGEMENT_BOARD: BoardMemberInfo[] = [
   },
   {
     "id": 2,
-    "name": "Dr.Öğretim Üyesi Faruk KALAY",
+    "name": "Prof. Dr. Faruk KALAY",
     "role": "Öğretim Üyesi",
     "startDate": "22/05/2023"
   },
   {
     "id": 3,
-    "name": "Dr.Öğretim Üyesi Barış ÇAVUŞ",
+    "name": "Doç. Dr. Ali BİLGENOĞLU",
     "role": "Öğretim Üyesi",
     "startDate": "22/05/2026"
   },
   {
     "id": 5,
+    "name": "Dr.Öğretim Üyesi Barış ÇAVUŞ",
+    "role": "Öğretim Üyesi",
+    "startDate": "22/05/2026"
+  },
+  {
+    "id": 6,
     "name": "Öğr.Gör.Rıdvan KORKUT",
     "role": "Öğretim Elemanı",
     "startDate": "26/04/2023"
   },
   {
-    "id": 6,
+    "id": 7,
     "name": "Öğr.Gör.Dr.Hasan Ulvi EVREN",
     "role": "Öğretim Elemanı",
     "startDate": "26/04/2023"
   },
   {
-    "id": 7,
+    "id": 8,
     "name": "Recep KARASULU",
     "role": "Raportör",
     "startDate": "29/04/2010"

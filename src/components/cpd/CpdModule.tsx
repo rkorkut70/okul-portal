@@ -404,11 +404,13 @@ export const CpdModule: React.FC<CpdModuleProps> = ({
       )}
 
       {/* Add Activity Modal for Authorized Users */}
-      <CpdAdminModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onAddActivity={onAddActivity}
-      />
+      {isCpdManager && (
+        <CpdAdminModal
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          onAddActivity={onAddActivity}
+        />
+      )}
 
     </div>
   );

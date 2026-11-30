@@ -31,6 +31,8 @@ export const AdminAnnouncementsTab: React.FC<AdminAnnouncementsTabProps> = ({
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [level, setLevel] = useState<PortalAnnouncement['level']>('info');
+  const [placement, setPlacement] = useState<'general' | 'upcoming_events'>('general');
+  const [eventDate, setEventDate] = useState('');
   const [isPinned, setIsPinned] = useState(false);
   const [savedBannerMsg, setSavedBannerMsg] = useState<string | null>(null);
 
@@ -55,13 +57,19 @@ export const AdminAnnouncementsTab: React.FC<AdminAnnouncementsTabProps> = ({
       title: title.trim(),
       content: content.trim(),
       level,
+      placement,
+      eventDate: placement === 'upcoming_events' && eventDate.trim() ? eventDate.trim() : undefined,
       createdAt: new Date().toISOString(),
       isPinned,
       isActive: true,
     };
-    persistAnnouncements([item, ...announcements], `Yeni duyuru yayınlandı: ${item.title}`);
+    persistAnnouncements(
+      [item, ...announcements],
+      `${placement === 'upcoming_events' ? 'Yaklaşan etkinlik duyurusu' : 'Yeni duyuru'} yayınlandı: ${item.title}`
+    );
     setTitle('');
     setContent('');
+    setEventDate('');
     setIsPinned(false);
   };
 
@@ -153,25 +161,35 @@ export const AdminAnnouncementsTab: React.FC<AdminAnnouncementsTabProps> = ({
             <Megaphone className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Ana Sayfa Duyurusu Ekle</h3>
+            <h3 className="text-sm font-bold text-slate-900">Ana Sayfa & Yaklaşan Etkinlik Duyurusu Ekle</h3>
             <p className="text-xs text-slate-500">
-              Genel Bakış sayfasının üst bölümünde yayınlanır.
+              Genel duyuru olarak üstte veya "Yaklaşan Etkinlikler" bölümünde yayınlanır.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <input
             type="text"
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Duyuru başlığı..."
+            placeholder="Duyuru / etkinlik başlığı..."
             className="sm:col-span-2 min-h-[44px] px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20"
           />
           <select
+            value={placement}
+            onChange={(e) => setPlacement(e.target.value as 'general' | 'upcoming_events')}
+            aria-label="Yayın alanı"
+            className="min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700"
+          >
+            <option value="general">Genel Duyuru (Üst)</option>
+            <option value="upcoming_events">Yaklaşan Etkinlikler Alanı</option>
+          </select>
+          <select
             value={level}
             onChange={(e) => setLevel(e.target.value as PortalAnnouncement['level'])}
+            aria-label="Önem seviyesi"
             className="min-h-[44px] px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700"
           >
             <option value="info">Bilgilendirme</option>
@@ -179,6 +197,16 @@ export const AdminAnnouncementsTab: React.FC<AdminAnnouncementsTabProps> = ({
             <option value="urgent">Acil Duyuru</option>
           </select>
         </div>
+
+        {placement === 'upcoming_events' && (
+          <input
+            type="text"
+            value={eventDate}
+            onChange={(e) => setEventDate(e.target.value)}
+            placeholder="Etkinlik tarihi / saati (ör. 18 Aralık 2026, 14:00)"
+            className="w-full min-h-[44px] px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f2942]/20"
+          />
+        )}
 
         <textarea
           required
@@ -233,6 +261,14 @@ export const AdminAnnouncementsTab: React.FC<AdminAnnouncementsTabProps> = ({
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${LEVEL_META[a.level].cls}`}>
                       {LEVEL_META[a.level].label}
                     </span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200">
+                      {a.placement === 'upcoming_events' ? 'Yaklaşan Etkinlik' : 'Genel Duyuru'}
+                    </span>
+                    {a.eventDate && (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                        {a.eventDate}
+                      </span>
+                    )}
                     {a.isPinned && (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
                         Sabit

@@ -129,6 +129,8 @@ export interface PortalAnnouncement {
   title: string;
   content: string;
   level: 'info' | 'warning' | 'urgent';
+  placement?: 'general' | 'upcoming_events';
+  eventDate?: string;
   createdAt: string;
   isPinned: boolean;
   isActive: boolean;

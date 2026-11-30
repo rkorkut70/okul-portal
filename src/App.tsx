@@ -207,18 +207,20 @@ export const AppContent: React.FC = () => {
       {/* Main Layout Area */}
       <div className="max-w-7xl mx-auto w-full flex-1 flex px-3 sm:px-6 lg:px-8 py-4 sm:py-6 gap-6">
         
-        {/* Desktop Sidebar */}
-        <Sidebar
-          activeTab={activeTab}
-          setActiveTab={handleSetActiveTab}
-          selectedTool={selectedTool}
-          setSelectedTool={setSelectedTool}
-          selectedUnitId={selectedUnit?.id || null}
-          onSelectUnit={(unit) => {
-            setSelectedUnit(unit);
-            handleSetActiveTab('unit-preview');
-          }}
-        />
+        {/* Desktop Sidebar (Admin panelinde gizlenir) */}
+        {activeTab !== 'admin' && (
+          <Sidebar
+            activeTab={activeTab}
+            setActiveTab={handleSetActiveTab}
+            selectedTool={selectedTool}
+            setSelectedTool={setSelectedTool}
+            selectedUnitId={selectedUnit?.id || null}
+            onSelectUnit={(unit) => {
+              setSelectedUnit(unit);
+              handleSetActiveTab('unit-preview');
+            }}
+          />
+        )}
 
         {/* Dynamic Main Body Content */}
         <main className="flex-1 min-w-0 pb-24 md:pb-8">
@@ -227,6 +229,7 @@ export const AppContent: React.FC = () => {
               setActiveTab={handleSetActiveTab}
               setSelectedTool={setSelectedTool}
               onOpenAuth={() => setIsAuthOpen(true)}
+              activities={activities}
             />
           )}
 
@@ -273,12 +276,14 @@ export const AppContent: React.FC = () => {
 
       </div>
 
-      {/* Mobile Bottom Navigation */}
-      <BottomNav
-        activeTab={activeTab}
-        setActiveTab={handleSetActiveTab}
-        onOpenAuth={() => setIsAuthOpen(true)}
-      />
+      {/* Mobile Bottom Navigation (Admin panelinde gizlenir) */}
+      {activeTab !== 'admin' && (
+        <BottomNav
+          activeTab={activeTab}
+          setActiveTab={handleSetActiveTab}
+          onOpenAuth={() => setIsAuthOpen(true)}
+        />
+      )}
 
       {/* Authentication Modal */}
       <AuthModal

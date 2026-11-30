@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CPD_ACTIVITIES, CPD_DRIVE_DOCUMENTS } from '../../data/mockData';
 import { ACADEMIC_UNITS_DATA, UNIT_DUTIES } from '../../data/schoolData';
+import type { ActivityItem } from '../../types';
 import {
   getPortalAnnouncements,
   getPortalUnits,
@@ -28,11 +29,13 @@ interface HomeDashboardProps {
   setActiveTab: (tab: string) => void;
   setSelectedTool: (tool: string) => void;
   onOpenAuth: () => void;
+  activities?: ActivityItem[];
 }
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   setActiveTab,
   setSelectedTool,
+  activities = CPD_ACTIVITIES,
 }) => {
   const [selectedUnitCode, setSelectedUnitCode] = useState<string | null>(null);
   const [announcements, setAnnouncements] = useState(() => getPortalAnnouncements());
@@ -52,6 +55,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const activeAnnouncements = [...announcements]
     .filter((a) => a.isActive)
     .sort((a, b) => Number(b.isPinned) - Number(a.isPinned));
+
+  const generalAnnouncements = activeAnnouncements.filter(
+    (a) => a.placement !== 'upcoming_events'
+  );
+  const upcomingAnnouncements = activeAnnouncements.filter(
+    (a) => a.placement === 'upcoming_events'
+  );
+  const upcomingCpdActivities = activities.filter((a) => a.status === 'upcoming');
 
   const recentActivities = CPD_ACTIVITIES.slice(0, 3);
   const pinnedDocs = CPD_DRIVE_DOCUMENTS.filter(d => d.isPinned).slice(0, 3);
@@ -115,10 +126,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Admin Panelinden Yayınlanan Aktif Duyurular */}
-      {activeAnnouncements.length > 0 && (
+      {/* Admin Panelinden Yayınlanan Genel Duyurular */}
+      {generalAnnouncements.length > 0 && (
         <div className="space-y-2.5">
-          {activeAnnouncements.map((ann) => {
+          {generalAnnouncements.map((ann) => {
             const levelStyle =
               ann.level === 'urgent'
                 ? 'bg-rose-50 border-rose-200 text-rose-900'
@@ -223,6 +234,101 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
         </div>
 
+      </div>
+
+      {/* Yaklaşan Etkinlikler (CPD Planlanan + Admin Duyuruları) */}
+      <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+              <Calendar className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+                  Yaklaşan Etkinlikler
+                </h3>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                  {upcomingCpdActivities.length + upcomingAnnouncements.length}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">
+                CPD Birimi tarafından planlanan etkinlikler ve yönetim duyuruları.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('cpd')}
+            className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 hover:underline self-start sm:self-auto cursor-pointer min-h-[36px]"
+          >
+            <span>Tüm CPD Takvimi</span>
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        {upcomingCpdActivities.length === 0 && upcomingAnnouncements.length === 0 ? (
+          <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-500">
+            Şu an planlanmış yaklaşan etkinlik bulunmamaktadır.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {upcomingAnnouncements.map((ann) => (
+              <div
+                key={ann.id}
+                className="p-4 rounded-2xl border border-indigo-200/80 bg-indigo-50/40 space-y-2 flex flex-col justify-between"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
+                      Yönetim Duyurusu
+                    </span>
+                    {ann.eventDate && (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">
+                        {ann.eventDate}
+                      </span>
+                    )}
+                  </div>
+                  <h4 className="text-xs sm:text-sm font-bold text-slate-900">{ann.title}</h4>
+                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    {ann.content}
+                  </p>
+                </div>
+              </div>
+            ))}
+
+            {upcomingCpdActivities.map((act) => (
+              <button
+                key={act.id}
+                type="button"
+                onClick={() => setActiveTab('cpd')}
+                className="text-left p-4 rounded-2xl border border-amber-200/90 bg-amber-50/35 hover:border-amber-400 hover:bg-amber-50/70 transition active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900">
+                      CPD Planlandı
+                    </span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">
+                      {act.date}
+                    </span>
+                  </div>
+                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2">
+                    {act.title}
+                  </h4>
+                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    {act.summary}
+                  </p>
+                </div>
+                <div className="text-[11px] font-semibold text-slate-500 pt-1 border-t border-amber-200/50 flex items-center justify-between gap-2">
+                  <span className="truncate">{act.trainers || act.organizer}</span>
+                  <span className="text-blue-700 shrink-0">Detay →</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Two Column Layout: Academic Units & Recent Section */}

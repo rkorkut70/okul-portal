@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getPortalCalendarEvents, PORTAL_CONFIG_EVENT } from '../../utils/portalConfig';
+import { UNIVERSITY_CALENDAR_SECTIONS } from '../../data/academicCalendarData';
 import type { CalendarEvent } from '../../types';
 import { 
   Calendar as CalendarIcon, 
@@ -42,6 +43,9 @@ export const AcademicCalendarView: React.FC = () => {
     return () => window.removeEventListener(PORTAL_CONFIG_EVENT, sync);
   }, []);
 
+  const [calendarScope, setCalendarScope] = useState<'ydyo' | 'university'>('ydyo');
+  const [selectedUnivSection, setSelectedUnivSection] = useState<string>('all');
+  const [univSearch, setUnivSearch] = useState<string>('');
   const [selectedTerm, setSelectedTerm] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [search, setSearch] = useState<string>('');
@@ -120,43 +124,73 @@ export const AcademicCalendarView: React.FC = () => {
     <div className="space-y-6">
 
       {/* Header Banner */}
-      <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center space-x-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold border border-indigo-100 flex-shrink-0">
-            <CalendarCheck className="w-6 h-6 text-indigo-700" />
-          </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h3 className="font-bold text-base sm:text-lg text-slate-900">ADÜ Akademik Takvimi</h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
-                Resmi Bağlantı
-              </span>
+      <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center space-x-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold border border-indigo-100 flex-shrink-0">
+              <CalendarCheck className="w-6 h-6 text-indigo-700" />
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Ders başlangıçları, kayıt haftaları, vize, final ve bütünleme sınav tarihleri.
-            </p>
+            <div>
+              <div className="flex items-center space-x-2">
+                <h3 className="font-bold text-base sm:text-lg text-slate-900">ADÜ Akademik Takvimi</h3>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                  2026–2027
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Öncelikli Yabancı Diller Yüksekokulu takvimi ile genel üniversite ve diğer birim takvimleri.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {calendarScope === 'ydyo' && (
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="inline-flex items-center space-x-2 px-3.5 py-2.5 min-h-[42px] rounded-xl text-xs font-bold bg-indigo-900 hover:bg-indigo-800 text-white shadow-sm transition active:scale-95 cursor-pointer"
+              >
+                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <span>Yeni Tarih Ekle</span>
+              </button>
+            )}
+
+            <a
+              href={OFFICIAL_CALENDAR_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center space-x-2 px-4 py-2.5 min-h-[42px] rounded-xl text-xs font-bold bg-indigo-50 text-indigo-900 border border-indigo-200 hover:bg-indigo-100 shadow-sm transition active:scale-95 cursor-pointer"
+              title="Öğrenci İşleri Daire Başkanlığı Akademik Takvim Sayfasını Aç"
+            >
+              <span>Resmi Takvim Sayfası</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2 self-start sm:self-auto">
+        {/* Scope Switcher: YDYO Öncelikli vs Genel & Diğer Birimler */}
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
           <button
-            onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-indigo-900 hover:bg-indigo-800 text-white shadow-sm transition active:scale-95 cursor-pointer"
+            type="button"
+            onClick={() => setCalendarScope('ydyo')}
+            className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
+              calendarScope === 'ydyo'
+                ? 'bg-[#0f2942] text-white shadow-xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
           >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Yeni Tarih Ekle</span>
+            Yabancı Diller Yüksekokulu ({events.length})
           </button>
-
-          <a
-            href={OFFICIAL_CALENDAR_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-900 border border-indigo-200 hover:bg-indigo-100 shadow-sm transition active:scale-95 cursor-pointer"
-            title="Öğrenci İşleri Daire Başkanlığı Akademik Takvim Sayfasını Aç"
+          <button
+            type="button"
+            onClick={() => setCalendarScope('university')}
+            className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
+              calendarScope === 'university'
+                ? 'bg-[#0f2942] text-white shadow-xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
           >
-            <span>Resmi Takvim Sayfası</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+            Genel Takvim & Diğer Birimler ({UNIVERSITY_CALENDAR_SECTIONS.length})
+          </button>
         </div>
       </div>
 
@@ -187,8 +221,10 @@ export const AcademicCalendarView: React.FC = () => {
         </a>
       </div>
 
-      {/* Toolbar: Term Tabs, Search & Category Filters */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+      {calendarScope === 'ydyo' && (
+        <>
+          {/* Toolbar: Term Tabs, Search & Category Filters */}
+          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           
           {/* Term Selector */}
@@ -320,6 +356,109 @@ export const AcademicCalendarView: React.FC = () => {
               </div>
             </div>
           ))}
+        </div>
+      )}
+        </>
+      )}
+
+      {/* Genel Takvim (2. Sayfa) ve Diğer Birimler */}
+      {calendarScope === 'university' && (
+        <div className="space-y-4">
+          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={univSearch}
+                onChange={(e) => setUnivSearch(e.target.value)}
+                placeholder="Genel takvimde veya diğer birimlerde tarih ya da başlık ara..."
+                className="w-full min-h-[42px] pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSelectedUnivSection('all')}
+                className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  selectedUnivSection === 'all'
+                    ? 'bg-[#0f2942] text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Tümü ({UNIVERSITY_CALENDAR_SECTIONS.length})
+              </button>
+              {UNIVERSITY_CALENDAR_SECTIONS.map((sec) => (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => setSelectedUnivSection(sec.id)}
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    selectedUnivSection === sec.id
+                      ? 'bg-indigo-100 text-indigo-900 border border-indigo-300 font-bold'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {sec.title}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {UNIVERSITY_CALENDAR_SECTIONS.filter(
+              (sec) => selectedUnivSection === 'all' || sec.id === selectedUnivSection
+            ).map((sec) => {
+              const q = univSearch.trim().toLowerCase();
+              const rows = sec.rows.filter(
+                (r) =>
+                  !q ||
+                  r.title.toLowerCase().includes(q) ||
+                  r.dateText.toLowerCase().includes(q) ||
+                  r.group.toLowerCase().includes(q) ||
+                  sec.title.toLowerCase().includes(q)
+              );
+              if (rows.length === 0) return null;
+
+              return (
+                <div
+                  key={sec.id}
+                  className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden"
+                >
+                  <div className="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-sm sm:text-base font-black text-slate-900">
+                        {sec.title}
+                      </h4>
+                      <p className="text-xs text-slate-500">{sec.subtitle}</p>
+                    </div>
+                    <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 self-start sm:self-auto">
+                      {rows.length} kayıt
+                    </span>
+                  </div>
+
+                  <div className="divide-y divide-slate-100">
+                    {rows.map((row, rIdx) => (
+                      <div
+                        key={`${sec.id}-${rIdx}`}
+                        className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50/70"
+                      >
+                        <div className="space-y-0.5">
+                          <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 mr-2">
+                            {row.group}
+                          </span>
+                          <span className="font-semibold text-slate-900">{row.title}</span>
+                        </div>
+                        <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg self-start sm:self-auto shrink-0">
+                          {row.dateText}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 

@@ -119,8 +119,8 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
             </p>
           </div>
 
-          {/* Alt Sekmeler — Mobilde 2 sütun grid, masaüstünde esnek satır */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 pt-3 border-t border-white/15">
+          {/* Alt Sekmeler — Tüm mobil ekranlarda kesin 2 sütun grid, masaüstünde esnek satır */}
+          <div className="grid grid-cols-2 md:flex md:flex-wrap items-stretch md:items-center gap-1.5 sm:gap-2 pt-3 border-t border-white/15">
             {[
               { id: 'staff', label: `Akademik Kadro (${ACADEMIC_STAFF.length})`, Icon: Users, spanFull: false },
               { id: 'phones', label: `Telefon Rehberi (${PHONE_DIRECTORY.length})`, Icon: PhoneCall, spanFull: false },
@@ -134,8 +134,8 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
                   key={id}
                   type="button"
                   onClick={() => setActiveSubTab(id as typeof activeSubTab)}
-                  className={`inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[42px] rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer active:scale-95 ${
-                    spanFull ? 'col-span-2 sm:col-span-1' : ''
+                  className={`w-full md:w-auto min-w-0 overflow-hidden inline-flex items-center justify-center md:justify-start gap-1.5 px-2 sm:px-3.5 py-2 min-h-[42px] rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer active:scale-95 ${
+                    spanFull ? 'col-span-2 md:col-span-1' : ''
                   } ${
                     active
                       ? 'bg-white text-[#0f2942] shadow-sm'

@@ -43,8 +43,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   }, []);
 
   return (
-    <aside className="w-64 bg-white border-r border-slate-200 hidden md:flex md:flex-col justify-between h-[calc(100vh-5rem)] sticky top-20 select-none overflow-y-auto">
-      <div className="p-4 space-y-6">
+    <aside className="w-64 bg-white border border-slate-200/80 rounded-2xl shadow-2xs hidden md:flex md:flex-col justify-between self-start select-none shrink-0">
+      <div className="p-3.5 space-y-4">
         
         {/* Main Navigation */}
         <div>

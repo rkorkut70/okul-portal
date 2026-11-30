@@ -67,6 +67,54 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     .slice()
     .sort((a, b) => (a.sortDate || '9999-99-99').localeCompare(b.sortDate || '9999-99-99'));
 
+  const getProximityStyle = (sortDate?: string) => {
+    if (!sortDate) {
+      return {
+        card: 'border-l-4 border-l-blue-500 border-blue-200 bg-blue-50/50 hover:border-blue-400',
+        badge: 'bg-blue-600 text-white',
+        label: 'Planlandı',
+      };
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(`${sortDate}T00:00:00`);
+    const diffDays = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+    if (diffDays <= 0) {
+      return {
+        card: 'border-l-4 border-l-rose-600 border-rose-300 bg-rose-50/90 hover:border-rose-500 shadow-sm',
+        badge: 'bg-rose-600 text-white animate-pulse',
+        label: diffDays === 0 ? 'Bugün!' : 'Tarihi Geçti',
+      };
+    }
+    if (diffDays <= 7) {
+      return {
+        card: 'border-l-4 border-l-rose-500 border-rose-300 bg-rose-50/80 hover:border-rose-400 shadow-sm',
+        badge: 'bg-rose-600 text-white',
+        label: diffDays === 1 ? 'Yarın!' : `${diffDays} gün kaldı`,
+      };
+    }
+    if (diffDays <= 21) {
+      return {
+        card: 'border-l-4 border-l-amber-500 border-amber-300 bg-amber-50/80 hover:border-amber-400 shadow-sm',
+        badge: 'bg-amber-500 text-slate-950',
+        label: `${diffDays} gün kaldı`,
+      };
+    }
+    if (diffDays <= 60) {
+      return {
+        card: 'border-l-4 border-l-blue-500 border-blue-200 bg-blue-50/60 hover:border-blue-400',
+        badge: 'bg-blue-600 text-white',
+        label: `${diffDays} gün kaldı`,
+      };
+    }
+    return {
+      card: 'border-l-4 border-l-emerald-500 border-emerald-200 bg-emerald-50/50 hover:border-emerald-400',
+      badge: 'bg-emerald-600 text-white',
+      label: `${diffDays} gün kaldı`,
+    };
+  };
+
   const recentActivities = CPD_ACTIVITIES.slice(0, 3);
   const pinnedDocs = CPD_DRIVE_DOCUMENTS.filter(d => d.isPinned).slice(0, 3);
 
@@ -240,23 +288,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       </div>
 
       {/* Yaklaşan Etkinlikler (CPD Planlanan + Admin Duyuruları) */}
-      <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="bg-white rounded-3xl p-4 sm:p-6 border-2 border-amber-300/90 shadow-md space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-sm shrink-0">
               <Calendar className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm sm:text-base font-black text-slate-900">
                   Yaklaşan Etkinlikler
                 </h3>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                  {upcomingCpdActivities.length + upcomingAnnouncements.length}
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                  {upcomingCpdActivities.length + upcomingAnnouncements.length} Etkinlik
                 </span>
               </div>
               <p className="text-xs text-slate-500">
-                CPD Birimi tarafından planlanan etkinlikler ve yönetim duyuruları.
+                Tarih yaklaştıkça renk yoğunluğu artar (Acil: ≤7 gün • Yakın: 8–21 gün • Planlı: 22+ gün).
               </p>
             </div>
           </div>
@@ -280,11 +328,11 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             {upcomingAnnouncements.map((ann) => (
               <div
                 key={ann.id}
-                className="p-4 rounded-2xl border border-indigo-200/80 bg-indigo-50/40 space-y-2 flex flex-col justify-between"
+                className="p-4 rounded-2xl border border-l-4 border-l-indigo-600 border-indigo-200/80 bg-indigo-50/50 space-y-2 flex flex-col justify-between shadow-2xs"
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-600 text-white">
                       Yönetim Duyurusu
                     </span>
                     {ann.eventDate && (
@@ -301,35 +349,40 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               </div>
             ))}
 
-            {upcomingCpdActivities.map((act) => (
-              <button
-                key={act.id}
-                type="button"
-                onClick={() => setActiveTab('cpd')}
-                className="text-left p-4 rounded-2xl border border-amber-200/90 bg-amber-50/35 hover:border-amber-400 hover:bg-amber-50/70 transition active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900">
-                      CPD Planlandı
-                    </span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">
-                      {act.date}
-                    </span>
+            {upcomingCpdActivities.map((act) => {
+              const prox = getProximityStyle(act.sortDate);
+              return (
+                <button
+                  key={act.id}
+                  type="button"
+                  onClick={() => setActiveTab('cpd')}
+                  className={`text-left p-4 rounded-2xl border transition active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between ${prox.card}`}
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${prox.badge}`}>
+                          {prox.label}
+                        </span>
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">
+                          {act.date}
+                        </span>
+                      </div>
+                    </div>
+                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2">
+                      {act.title}
+                    </h4>
+                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                      {act.summary}
+                    </p>
                   </div>
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2">
-                    {act.title}
-                  </h4>
-                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                    {act.summary}
-                  </p>
-                </div>
-                <div className="text-[11px] font-semibold text-slate-500 pt-1 border-t border-amber-200/50 flex items-center justify-between gap-2">
-                  <span className="truncate">{act.trainers || act.organizer}</span>
-                  <span className="text-blue-700 shrink-0">Detay →</span>
-                </div>
-              </button>
-            ))}
+                  <div className="text-[11px] font-semibold text-slate-500 pt-1.5 border-t border-slate-200/60 flex items-center justify-between gap-2">
+                    <span className="truncate">{act.trainers || act.organizer}</span>
+                    <span className="text-blue-700 font-bold shrink-0">Detay →</span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

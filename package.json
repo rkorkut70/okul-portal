@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "sync:data": "py scripts/sync_school_data.py",
+    "sync:data": "py scripts/sync_all.py",
+    "sync:students": "py scripts/sync_student_lists.py",
+    "sync:calendar": "py scripts/sync_academic_calendar.py",
     "lint": "oxlint",
     "preview": "vite preview"
   },

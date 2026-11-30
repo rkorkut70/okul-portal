@@ -1,3 +1,4 @@
+// Bu dosya docs/sinif_listeleri/*.xlsx dosyalarından scripts/sync_student_lists.py ile otomatik üretilmiştir.
 export interface StudentRecord {
   no: number;
   studentId: string;

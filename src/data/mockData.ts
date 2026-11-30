@@ -1,5 +1,6 @@
-import type { AcademicUnit, DriveDocument, TemplateDocument, CalendarEvent } from '../types';
+import type { AcademicUnit, DriveDocument, TemplateDocument } from '../types';
 export { CPD_ACTIVITIES_DATA as CPD_ACTIVITIES } from './schoolData';
+export { ACADEMIC_CALENDAR_EVENTS } from './academicCalendarData';
 
 export const GOOGLE_DRIVE_FOLDER_ID = '12u9Lgl5DngydJAwf3BrxNp-I8Catbt_z';
 export const GOOGLE_DRIVE_FOLDER_URL = `https://drive.google.com/drive/folders/${GOOGLE_DRIVE_FOLDER_ID}`;
@@ -90,8 +91,6 @@ export const CPD_DRIVE_DOCUMENTS: DriveDocument[] = [
 ];
 
 export const TEMPLATE_DOCUMENTS: TemplateDocument[] = [];
-
-export const ACADEMIC_CALENDAR_EVENTS: CalendarEvent[] = [];
 
 export const GRADE_SCALE_STANDARD = [
   { letter: 'AA', gpa: 4.00, minScore: 90, status: 'Mükemmel (Geçti)', color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },

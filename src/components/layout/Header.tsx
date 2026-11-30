@@ -35,6 +35,7 @@ const HEADER_TOOLS = [
   { id: 'calendar', label: 'Akademik Takvim', Icon: Calendar },
   { id: 'forms', label: 'Form & Şablonlar', Icon: FileText },
   { id: 'grade', label: 'Not Hesaplama', Icon: Calculator },
+  { id: 'assignment', label: 'Ödev Takip Portalı', Icon: ExternalLink },
 ];
 
 export const Header: React.FC<HeaderProps> = ({

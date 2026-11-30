@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import type { ActivityItem } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -24,9 +24,15 @@ interface ActivityTimelineProps {
   activities: ActivityItem[];
   onOpenAddModal: () => void;
   onOpenFolder?: (path: string[]) => void;
+  focusedActivityId?: string | null;
 }
 
-export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities, onOpenAddModal, onOpenFolder }) => {
+export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
+  activities,
+  onOpenAddModal,
+  onOpenFolder,
+  focusedActivityId = null,
+}) => {
   const { user } = useAuth();
   const isCpdManager =
     user?.role === 'admin' ||
@@ -38,6 +44,27 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities, 
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [openYears, setOpenYears] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!focusedActivityId) return;
+    const target = activities.find((a) => a.id === focusedActivityId);
+    if (!target) return;
+    const targetYear = target.academicYear || '2026-2027';
+    setStatusFilter('all');
+    setYearFilter('all');
+    setScopeFilter('all');
+    setCategoryFilter('all');
+    setSearchTerm('');
+    setOpenYears((prev) => ({ ...prev, [targetYear]: true }));
+
+    const timer = setTimeout(() => {
+      const el = document.getElementById(`activity-${focusedActivityId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [focusedActivityId, activities]);
 
   // Dynamic academic years sorted descending (e.g. 2026-2027, 2025-2026, ...)
   const academicYears = useMemo(() => {
@@ -385,12 +412,16 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities, 
                     {items.map((act) => {
                       const isUpcoming = act.status === 'upcoming';
                       const isExternal = act.scope === 'Kurum Dışı';
+                      const isFocused = focusedActivityId === act.id;
 
                       return (
                         <div
                           key={act.id}
+                          id={`activity-${act.id}`}
                           className={`bg-white rounded-2xl border p-4 sm:p-5 shadow-xs transition hover:shadow-md ${
-                            isUpcoming
+                            isFocused
+                              ? 'ring-2 ring-amber-400 border-amber-400 shadow-lg'
+                              : isUpcoming
                               ? 'border-amber-300/80 bg-gradient-to-r from-amber-50/30 to-white'
                               : isExternal
                               ? 'border-purple-200/80'

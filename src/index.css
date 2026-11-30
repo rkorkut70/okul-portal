@@ -57,43 +57,43 @@ html.dark [class*="bg-slate-200"] {
   background-color: #334155 !important;
 }
 
-/* Açık renkli rozet ve vurgu kutuları */
-html.dark [class*="bg-blue-50"],
+/* Açık renkli rozet ve vurgu kutuları (-500 hariç) */
+html.dark [class*="bg-blue-50"]:not([class*="bg-blue-500"]),
 html.dark [class*="bg-blue-100"] {
   background-color: rgba(30, 58, 138, 0.34) !important;
 }
 
-html.dark [class*="bg-amber-50"],
+html.dark [class*="bg-amber-50"]:not([class*="bg-amber-500"]),
 html.dark [class*="bg-amber-100"] {
   background-color: rgba(146, 64, 14, 0.30) !important;
 }
 
-html.dark [class*="bg-emerald-50"],
+html.dark [class*="bg-emerald-50"]:not([class*="bg-emerald-500"]),
 html.dark [class*="bg-emerald-100"] {
   background-color: rgba(6, 78, 59, 0.34) !important;
 }
 
-html.dark [class*="bg-rose-50"],
+html.dark [class*="bg-rose-50"]:not([class*="bg-rose-500"]),
 html.dark [class*="bg-rose-100"] {
   background-color: rgba(136, 19, 55, 0.34) !important;
 }
 
-html.dark [class*="bg-indigo-50"],
+html.dark [class*="bg-indigo-50"]:not([class*="bg-indigo-500"]),
 html.dark [class*="bg-indigo-100"] {
   background-color: rgba(49, 46, 129, 0.34) !important;
 }
 
-html.dark [class*="bg-purple-50"],
+html.dark [class*="bg-purple-50"]:not([class*="bg-purple-500"]),
 html.dark [class*="bg-purple-100"] {
   background-color: rgba(88, 28, 135, 0.34) !important;
 }
 
-html.dark [class*="bg-teal-50"],
+html.dark [class*="bg-teal-50"]:not([class*="bg-teal-500"]),
 html.dark [class*="bg-teal-100"] {
   background-color: rgba(19, 78, 74, 0.34) !important;
 }
 
-html.dark [class*="bg-sky-50"],
+html.dark [class*="bg-sky-50"]:not([class*="bg-sky-500"]),
 html.dark [class*="bg-sky-100"] {
   background-color: rgba(12, 74, 110, 0.34) !important;
 }

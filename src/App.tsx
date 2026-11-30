@@ -40,6 +40,7 @@ export const AppContent: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>(() => (isAdminUrl() ? 'admin' : 'home'));
   const [selectedTool, setSelectedTool] = useState<string>('forms');
   const [selectedUnit, setSelectedUnit] = useState<AcademicUnit | null>(null);
+  const [focusedActivityId, setFocusedActivityId] = useState<string | null>(null);
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [portalSettings, setPortalSettings] = useState(() => getPortalSettings());
@@ -232,6 +233,10 @@ export const AppContent: React.FC = () => {
               setSelectedTool={setSelectedTool}
               onOpenAuth={() => setIsAuthOpen(true)}
               activities={activities}
+              onSelectActivity={(activityId) => {
+                setFocusedActivityId(activityId);
+                handleSetActiveTab('cpd');
+              }}
             />
           )}
 
@@ -241,6 +246,7 @@ export const AppContent: React.FC = () => {
               activities={activities}
               onAddActivity={handleAddActivity}
               defaultSubTab="activities"
+              focusedActivityId={focusedActivityId}
             />
           )}
 

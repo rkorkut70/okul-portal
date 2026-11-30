@@ -30,12 +30,14 @@ interface HomeDashboardProps {
   setSelectedTool: (tool: string) => void;
   onOpenAuth: () => void;
   activities?: ActivityItem[];
+  onSelectActivity?: (activityId: string) => void;
 }
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   setActiveTab,
   setSelectedTool,
   activities = CPD_ACTIVITIES,
+  onSelectActivity,
 }) => {
   const [selectedUnitCode, setSelectedUnitCode] = useState<string | null>(null);
   const [announcements, setAnnouncements] = useState(() => getPortalAnnouncements());
@@ -97,7 +99,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     if (diffDays <= 21) {
       return {
         card: 'border-l-4 border-l-amber-500 border-amber-300 bg-amber-50/80 hover:border-amber-400 shadow-sm',
-        badge: 'bg-amber-500 text-slate-950',
+        badge: 'bg-amber-400 text-slate-950',
         label: `${diffDays} gün kaldı`,
       };
     }
@@ -355,7 +357,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 <button
                   key={act.id}
                   type="button"
-                  onClick={() => setActiveTab('cpd')}
+                  onClick={() => (onSelectActivity ? onSelectActivity(act.id) : setActiveTab('cpd'))}
                   className={`text-left p-4 rounded-2xl border transition active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between ${prox.card}`}
                 >
                   <div className="space-y-1.5">

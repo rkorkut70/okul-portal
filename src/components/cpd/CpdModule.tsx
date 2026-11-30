@@ -23,13 +23,15 @@ interface CpdModuleProps {
   activities: ActivityItem[];
   onAddActivity: (activity: ActivityItem) => void;
   defaultSubTab?: 'activities' | 'documents' | 'workshops';
+  focusedActivityId?: string | null;
 }
 
 export const CpdModule: React.FC<CpdModuleProps> = ({
   documents,
   activities,
   onAddActivity,
-  defaultSubTab = 'activities'
+  defaultSubTab = 'activities',
+  focusedActivityId = null,
 }) => {
   const { user } = useAuth();
   const isCpdManager =
@@ -39,6 +41,12 @@ export const CpdModule: React.FC<CpdModuleProps> = ({
   const [activeSubTab, setActiveSubTab] = useState<'activities' | 'workshops' | 'documents' | 'about'>(defaultSubTab);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [initialDrivePath, setInitialDrivePath] = useState<string[]>([]);
+
+  React.useEffect(() => {
+    if (focusedActivityId) {
+      setActiveSubTab('activities');
+    }
+  }, [focusedActivityId]);
 
   return (
     <div className="space-y-6">
@@ -161,6 +169,7 @@ export const CpdModule: React.FC<CpdModuleProps> = ({
         <ActivityTimeline
           activities={activities}
           onOpenAddModal={() => setIsAddModalOpen(true)}
+          focusedActivityId={focusedActivityId}
           onOpenFolder={(path) => {
             setInitialDrivePath(path);
             setActiveSubTab('documents');

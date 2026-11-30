@@ -329,8 +329,8 @@ export const LoginPage: React.FC = () => {
                 <ArrowRight className="w-4 h-4" />
               </button>
 
-              <p className="text-xs text-slate-500 text-center pt-1">
-                Henüz şifre oluşturmadıysanız{' '}
+              <p className="text-xs text-slate-500 text-center pt-1 leading-relaxed">
+                Kadroda kayıtlı personel varsayılan şifre (<code className="font-mono font-bold text-slate-700">ydyo2026</code>) ile doğrudan giriş yapabilir veya{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('register')}
@@ -338,7 +338,7 @@ export const LoginPage: React.FC = () => {
                 >
                   İlk Kez Giriş / Şifre Belirle
                 </button>{' '}
-                sekmesini kullanın.
+                sekmesinden özel şifre oluşturabilir.
               </p>
             </form>
           )}

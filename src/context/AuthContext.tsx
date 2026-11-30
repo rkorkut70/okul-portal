@@ -5,6 +5,7 @@ import { upsertRegisteredUser, getStoredUserRole, getRegisteredUserRecord, addAu
 
 const USER_STORAGE_KEY = 'adu_portal_user_v2';
 const CREDENTIALS_STORAGE_KEY = 'adu_portal_credentials_v1';
+const DEFAULT_STAFF_PASSWORD = 'ydyo2026';
 
 export interface StaffMatch {
   name: string;
@@ -141,24 +142,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
     }
 
+    const staff = findStaffByEmail(cleanEmail);
     const creds = getStoredCredentials();
     const expected = creds[cleanEmail];
     if (!expected) {
-      return {
-        success: false,
-        needsSetup: true,
-        message: 'Bu hesap için henüz şifre oluşturulmamış. "İlk Kez Giriş / Şifre Belirle" sekmesinden şifrenizi tanımlayın.'
-      };
-    }
-
-    if (expected !== encodeCredential(password)) {
+      if (staff && password === DEFAULT_STAFF_PASSWORD) {
+        saveCredential(cleanEmail, password);
+      } else {
+        return {
+          success: false,
+          needsSetup: true,
+          message: staff
+            ? 'Bu cihazda henüz özel şifre tanımlanmamış. Varsayılan kadro şifresiyle (ydyo2026) giriş yapabilir veya "İlk Kez Giriş / Şifre Belirle" sekmesinden kendi şifrenizi oluşturabilirsiniz.'
+            : 'Bu hesap için henüz şifre oluşturulmamış. "İlk Kez Giriş / Şifre Belirle" sekmesinden şifrenizi tanımlayın.'
+        };
+      }
+    } else if (expected !== encodeCredential(password)) {
       return {
         success: false,
         message: 'E-posta adresi veya şifre hatalı. Şifrenizi yenilemek için "İlk Kez Giriş / Şifre Belirle" sekmesini kullanabilirsiniz.'
       };
     }
 
-    const staff = findStaffByEmail(cleanEmail);
     const fallbackName = cleanEmail
       .split('@')[0]
       .split('.')

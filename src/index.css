@@ -36,67 +36,92 @@
   }
 }
 
-/* Koyu Tema Genel Renk ve Okunabilirlik Ayarları */
-html.dark .bg-white {
+/* =========================================================
+   Koyu Tema Kapsamlı Yüzey, Gradyan ve Metin Kontrastları
+   ========================================================= */
+
+/* Açık zeminler ve şeffaf beyaz/slate varyantları (bg-white/10, /15, /20 hariç) */
+html.dark [class*="bg-white"]:not([class*="bg-white/10"]):not([class*="bg-white/15"]):not([class*="bg-white/20"]) {
   background-color: #111c2d !important;
 }
 
-html.dark .bg-white\/95 {
-  background-color: rgba(17, 28, 45, 0.95) !important;
-}
-
-html.dark .bg-slate-50,
-html.dark .bg-slate-50\/70,
-html.dark .bg-slate-50\/40 {
+html.dark [class*="bg-slate-50"] {
   background-color: #0f172a !important;
 }
 
-html.dark .bg-slate-100,
-html.dark .bg-slate-100\/80 {
+html.dark [class*="bg-slate-100"] {
   background-color: #1e293b !important;
 }
 
-html.dark .bg-slate-200 {
+html.dark [class*="bg-slate-200"] {
   background-color: #334155 !important;
 }
 
-html.dark .bg-blue-50,
-html.dark .bg-blue-50\/90,
-html.dark .bg-blue-50\/40,
-html.dark .bg-blue-50\/70,
-html.dark .bg-blue-100 {
-  background-color: rgba(30, 58, 138, 0.32) !important;
+/* Açık renkli rozet ve vurgu kutuları */
+html.dark [class*="bg-blue-50"],
+html.dark [class*="bg-blue-100"] {
+  background-color: rgba(30, 58, 138, 0.34) !important;
 }
 
-html.dark .bg-amber-50,
-html.dark .bg-amber-50\/35,
-html.dark .bg-amber-50\/70,
-html.dark .bg-amber-100 {
-  background-color: rgba(146, 64, 14, 0.28) !important;
+html.dark [class*="bg-amber-50"],
+html.dark [class*="bg-amber-100"] {
+  background-color: rgba(146, 64, 14, 0.30) !important;
 }
 
-html.dark .bg-emerald-50,
-html.dark .bg-emerald-100 {
-  background-color: rgba(6, 78, 59, 0.32) !important;
+html.dark [class*="bg-emerald-50"],
+html.dark [class*="bg-emerald-100"] {
+  background-color: rgba(6, 78, 59, 0.34) !important;
 }
 
-html.dark .bg-rose-50,
-html.dark .bg-rose-100 {
-  background-color: rgba(136, 19, 55, 0.32) !important;
+html.dark [class*="bg-rose-50"],
+html.dark [class*="bg-rose-100"] {
+  background-color: rgba(136, 19, 55, 0.34) !important;
 }
 
-html.dark .bg-indigo-50,
-html.dark .bg-indigo-50\/40,
-html.dark .bg-indigo-100 {
-  background-color: rgba(49, 46, 129, 0.32) !important;
+html.dark [class*="bg-indigo-50"],
+html.dark [class*="bg-indigo-100"] {
+  background-color: rgba(49, 46, 129, 0.34) !important;
 }
 
-html.dark .bg-purple-100 {
-  background-color: rgba(88, 28, 135, 0.35) !important;
+html.dark [class*="bg-purple-50"],
+html.dark [class*="bg-purple-100"] {
+  background-color: rgba(88, 28, 135, 0.34) !important;
 }
 
-html.dark .bg-teal-100 {
-  background-color: rgba(19, 78, 74, 0.35) !important;
+html.dark [class*="bg-teal-50"],
+html.dark [class*="bg-teal-100"] {
+  background-color: rgba(19, 78, 74, 0.34) !important;
+}
+
+html.dark [class*="bg-sky-50"],
+html.dark [class*="bg-sky-100"] {
+  background-color: rgba(12, 74, 110, 0.34) !important;
+}
+
+html.dark [class*="bg-cyan-100"] {
+  background-color: rgba(22, 78, 99, 0.34) !important;
+}
+
+html.dark [class*="bg-orange-100"] {
+  background-color: rgba(124, 45, 18, 0.34) !important;
+}
+
+/* Açık pastel gradyan kartları koyu kart zeminine çevir (koyu banner gradyanlarına dokunma) */
+html.dark [class*="from-white"],
+html.dark [class*="from-slate-50"],
+html.dark [class*="from-slate-100"],
+html.dark [class*="from-blue-50"],
+html.dark [class*="from-amber-50"],
+html.dark [class*="from-emerald-50"],
+html.dark [class*="from-indigo-50"],
+html.dark [class*="from-purple-50"],
+html.dark [class*="from-teal-50"] {
+  background-image: none !important;
+  background-color: #111c2d !important;
+}
+
+html.dark .bg-\[\#0f2942\] {
+  background-color: #1e3a8a !important;
 }
 
 /* Metin Kontrastları */
@@ -104,10 +129,6 @@ html.dark .text-slate-950,
 html.dark .text-slate-900,
 html.dark .text-\[\#0f2942\] {
   color: #f8fafc !important;
-}
-
-html.dark .bg-\[\#0f2942\] {
-  background-color: #1e3a8a !important;
 }
 
 html.dark .text-slate-800 {
@@ -127,8 +148,11 @@ html.dark .text-slate-400 {
   color: #94a3b8 !important;
 }
 
+html.dark .text-blue-950,
 html.dark .text-blue-900,
+html.dark .text-blue-900\/90,
 html.dark .text-blue-800,
+html.dark .text-blue-800\/90,
 html.dark .text-blue-700,
 html.dark .text-blue-600 {
   color: #93c5fd !important;
@@ -141,6 +165,7 @@ html.dark .text-amber-700 {
   color: #fcd34d !important;
 }
 
+html.dark .text-emerald-950,
 html.dark .text-emerald-900,
 html.dark .text-emerald-800,
 html.dark .text-emerald-700,
@@ -148,6 +173,7 @@ html.dark .text-emerald-600 {
   color: #6ee7b7 !important;
 }
 
+html.dark .text-rose-950,
 html.dark .text-rose-900,
 html.dark .text-rose-800,
 html.dark .text-rose-700,
@@ -155,6 +181,7 @@ html.dark .text-rose-600 {
   color: #fda4af !important;
 }
 
+html.dark .text-indigo-950,
 html.dark .text-indigo-900,
 html.dark .text-indigo-800,
 html.dark .text-indigo-700,
@@ -162,14 +189,33 @@ html.dark .text-indigo-600 {
   color: #a5b4fc !important;
 }
 
+html.dark .text-purple-950,
 html.dark .text-purple-900,
+html.dark .text-purple-800,
+html.dark .text-purple-700,
 html.dark .text-purple-600 {
   color: #d8b4fe !important;
 }
 
+html.dark .text-teal-950,
 html.dark .text-teal-900,
+html.dark .text-teal-800,
+html.dark .text-teal-700,
 html.dark .text-teal-600 {
   color: #5eead4 !important;
+}
+
+html.dark .text-sky-900,
+html.dark .text-sky-800 {
+  color: #7dd3fc !important;
+}
+
+html.dark .text-cyan-800 {
+  color: #67e8f9 !important;
+}
+
+html.dark .text-orange-800 {
+  color: #fdba74 !important;
 }
 
 /* Parlak amber butonlarda koyu yazı korunsun */
@@ -181,26 +227,20 @@ html.dark .bg-amber-500 * {
 }
 
 /* Kenarlıklar ve Ayırıcılar */
-html.dark .border-slate-200,
-html.dark .border-slate-200\/90,
-html.dark .border-slate-200\/80,
-html.dark .border-slate-200\/70,
-html.dark .border-slate-100 {
-  border-color: #24344d !important;
-}
-
-html.dark .border-blue-200,
-html.dark .border-amber-200,
-html.dark .border-amber-200\/90,
-html.dark .border-emerald-200,
-html.dark .border-rose-200,
-html.dark .border-indigo-200,
-html.dark .border-indigo-200\/80 {
-  border-color: #334155 !important;
+html.dark [class*="border-slate-100"],
+html.dark [class*="border-slate-200"],
+html.dark [class*="border-blue-200"],
+html.dark [class*="border-amber-200"],
+html.dark [class*="border-emerald-200"],
+html.dark [class*="border-rose-200"],
+html.dark [class*="border-indigo-200"],
+html.dark [class*="border-purple-200"],
+html.dark [class*="border-teal-200"] {
+  border-color: #26354d !important;
 }
 
 html.dark .divide-slate-100 > :not(:last-child) {
-  border-color: #24344d !important;
+  border-color: #26354d !important;
 }
 
 /* Form Elemanları */
@@ -218,9 +258,10 @@ html.dark textarea::placeholder {
 }
 
 /* Hover yüzeyleri */
-html.dark .hover\:bg-slate-50:hover,
-html.dark .hover\:bg-slate-50\/70:hover,
-html.dark .hover\:bg-slate-100:hover {
+html.dark [class*="hover:bg-slate-50"]:hover,
+html.dark [class*="hover:bg-slate-100"]:hover,
+html.dark [class*="hover:bg-blue-50"]:hover,
+html.dark [class*="hover:bg-amber-50"]:hover {
   background-color: #1e293b !important;
 }
 

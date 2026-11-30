@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { GOOGLE_DRIVE_FOLDER_URL } from '../../data/mockData';
@@ -9,7 +9,15 @@ import {
   ExternalLink,
   Menu,
   Sun,
-  Moon
+  Moon,
+  Wrench,
+  ChevronDown,
+  Globe,
+  Clock,
+  Users,
+  Calendar,
+  FileText,
+  Calculator
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -17,11 +25,39 @@ interface HeaderProps {
   onOpenMobileMenu?: () => void;
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  setSelectedTool?: (tool: string) => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenAuth, onOpenMobileMenu, activeTab: _activeTab, setActiveTab: _setActiveTab }) => {
+const HEADER_TOOLS = [
+  { id: 'links', label: 'Faydalı Linkler', Icon: Globe },
+  { id: 'schedule', label: 'Ders Programı', Icon: Clock },
+  { id: 'advisors', label: 'Kadro & Danışmanlar', Icon: Users },
+  { id: 'calendar', label: 'Akademik Takvim', Icon: Calendar },
+  { id: 'forms', label: 'Form & Şablonlar', Icon: FileText },
+  { id: 'grade', label: 'Not Hesaplama', Icon: Calculator },
+];
+
+export const Header: React.FC<HeaderProps> = ({
+  onOpenAuth,
+  onOpenMobileMenu,
+  activeTab,
+  setActiveTab,
+  setSelectedTool,
+}) => {
   const { user, isAuthenticated, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const [isToolsOpen, setIsToolsOpen] = useState(false);
+  const toolsMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (toolsMenuRef.current && !toolsMenuRef.current.contains(e.target as Node)) {
+        setIsToolsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
 
   return (
     <header className="sticky top-0 z-40 bg-[#0f2942] text-white shadow-md border-b border-slate-700/50">
@@ -79,6 +115,43 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAuth, onOpenMobileMenu, ac
               )}
             </button>
             
+            {/* En Üst Menü: Faydalı Araçlar Açılır Linki */}
+            <div className="relative hidden md:block" ref={toolsMenuRef}>
+              <button
+                type="button"
+                onClick={() => setIsToolsOpen((prev) => !prev)}
+                className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                  activeTab === 'tools'
+                    ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold'
+                    : 'bg-slate-800/80 hover:bg-slate-700 text-slate-200 border-slate-600'
+                }`}
+              >
+                <Wrench className="w-3.5 h-3.5" />
+                <span>Faydalı Araçlar</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isToolsOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {isToolsOpen && (
+                <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50">
+                  {HEADER_TOOLS.map(({ id, label, Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('tools');
+                        setSelectedTool?.(id);
+                        setIsToolsOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 text-left cursor-pointer"
+                    >
+                      <Icon className="w-4 h-4 text-blue-600 shrink-0" />
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Quick Google Drive Link */}
             <a
               href={GOOGLE_DRIVE_FOLDER_URL}

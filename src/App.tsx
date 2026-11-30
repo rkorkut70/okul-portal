@@ -186,6 +186,7 @@ export const AppContent: React.FC = () => {
       <Header
         activeTab={activeTab}
         setActiveTab={handleSetActiveTab}
+        setSelectedTool={setSelectedTool}
         onOpenAuth={() => setIsAuthOpen(true)}
         onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
       />

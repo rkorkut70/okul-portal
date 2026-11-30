@@ -32,39 +32,40 @@ const TOOL_TABS = [
 export const ToolsHub: React.FC<ToolsHubProps> = ({ selectedTool, setSelectedTool }) => {
   return (
     <div className="space-y-4">
-      {/* Kompakt Üst Araç Çubuğu */}
-      <div className="bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-800 flex items-center justify-center border border-amber-500/25 shrink-0">
-            <Wrench className="w-4 h-4 text-amber-700" />
+      {/* Yalnızca Faydalı Linkler görünümünde gösterilen kompakt araç çubuğu */}
+      {selectedTool === 'links' && (
+        <div className="bg-white px-4 py-3 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-800 flex items-center justify-center border border-amber-500/25 shrink-0">
+              <Wrench className="w-4 h-4 text-amber-700" />
+            </div>
+            <h1 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
+              Faydalı Linkler
+            </h1>
           </div>
-          <h1 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
-            Akademik Faydalı Araçlar
-          </h1>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {TOOL_TABS.map(({ id, label, Icon, iconColor }) => {
-            const isActive =
-              selectedTool === id || (id === 'advisors' && selectedTool === 'duties');
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setSelectedTool(id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer active:scale-95 ${
-                  isActive
-                    ? 'bg-[#0f2942] text-white shadow-xs'
-                    : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-amber-300' : iconColor}`} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {TOOL_TABS.map(({ id, label, Icon, iconColor }) => {
+              const isActive = selectedTool === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSelectedTool(id)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer active:scale-95 ${
+                    isActive
+                      ? 'bg-[#0f2942] text-white shadow-xs'
+                      : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-amber-300' : iconColor}`} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Render active tool */}
       {selectedTool === 'links' && <UsefulLinksView />}

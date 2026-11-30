@@ -104,44 +104,46 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
   return (
     <div className="space-y-6">
       {/* Banner & Alt Sekme Çubuğu */}
-      <div className="bg-gradient-to-r from-[#0f2942] via-blue-950 to-indigo-950 rounded-3xl p-5 sm:p-6 text-white shadow-md">
-        <div className="flex flex-col gap-4">
+      <div className="bg-gradient-to-r from-[#0f2942] via-blue-950 to-indigo-950 rounded-2xl sm:rounded-3xl p-4 sm:p-6 text-white shadow-md">
+        <div className="flex flex-col gap-3.5 sm:gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-blue-800/80 text-[11px] font-bold text-blue-200 border border-blue-700/50">
-              <Users className="w-3.5 h-3.5 text-blue-300" />
+            <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-blue-800/80 text-[10px] sm:text-[11px] font-bold text-blue-200 border border-blue-700/50">
+              <Users className="w-3.5 h-3.5 text-blue-300 shrink-0" />
               <span>Akademik Personel, Dahili Rehber ve Kurullar</span>
             </div>
-            <h2 className="text-lg sm:text-2xl font-black tracking-tight text-white">
+            <h2 className="text-base sm:text-2xl font-black tracking-tight text-white">
               Kadro, Telefon Rehberi ve Kurullar
             </h2>
-            <p className="text-xs text-blue-200/80 max-w-2xl leading-relaxed">
+            <p className="text-[11px] sm:text-xs text-blue-200/80 max-w-2xl leading-relaxed">
               Öğretim elemanları, santral/idari dahili telefonlar, şube danışmanları, birim görev tanımları ve kurullar.
             </p>
           </div>
 
-          {/* Alt Sekmeler — Taşmayı önleyen responsive wrap düzeni */}
-          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/15">
+          {/* Alt Sekmeler — Mobilde 2 sütun grid, masaüstünde esnek satır */}
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 pt-3 border-t border-white/15">
             {[
-              { id: 'staff', label: `Akademik Kadro (${ACADEMIC_STAFF.length})`, Icon: Users },
-              { id: 'phones', label: `Telefon Rehberi (${PHONE_DIRECTORY.length})`, Icon: PhoneCall },
-              { id: 'advisors', label: `Danışmanlar (${BRANCH_ADVISORS.length})`, Icon: UserCheck },
-              { id: 'duties', label: 'Birim Görev Tanımları', Icon: Layers },
-              { id: 'boards', label: 'Kurullar', Icon: ShieldCheck },
-            ].map(({ id, label, Icon }) => {
+              { id: 'staff', label: `Akademik Kadro (${ACADEMIC_STAFF.length})`, Icon: Users, spanFull: false },
+              { id: 'phones', label: `Telefon Rehberi (${PHONE_DIRECTORY.length})`, Icon: PhoneCall, spanFull: false },
+              { id: 'advisors', label: `Danışmanlar (${BRANCH_ADVISORS.length})`, Icon: UserCheck, spanFull: false },
+              { id: 'duties', label: 'Görev Tanımları', Icon: Layers, spanFull: false },
+              { id: 'boards', label: 'Kurullar', Icon: ShieldCheck, spanFull: true },
+            ].map(({ id, label, Icon, spanFull }) => {
               const active = activeSubTab === id;
               return (
                 <button
                   key={id}
                   type="button"
                   onClick={() => setActiveSubTab(id as typeof activeSubTab)}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[42px] rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
+                  className={`inline-flex items-center justify-center sm:justify-start gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[42px] rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer active:scale-95 ${
+                    spanFull ? 'col-span-2 sm:col-span-1' : ''
+                  } ${
                     active
                       ? 'bg-white text-[#0f2942] shadow-sm'
                       : 'bg-white/10 text-white/90 hover:bg-white/20 border border-white/10'
                   }`}
                 >
                   <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-blue-700' : 'text-amber-300'}`} />
-                  <span>{label}</span>
+                  <span className="truncate">{label}</span>
                 </button>
               );
             })}
@@ -219,17 +221,17 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
               return (
                 <div
                   key={staff.id}
-                  className={`bg-white p-5 rounded-2xl border shadow-xs hover:shadow-md transition flex flex-col justify-between space-y-4 ${
+                  className={`bg-white p-4 sm:p-5 rounded-2xl border shadow-xs hover:shadow-md transition flex flex-col justify-between space-y-3.5 sm:space-y-4 min-w-0 ${
                     isExternal ? 'border-amber-200/90 hover:border-amber-400' : 'border-slate-200/80 hover:border-blue-400'
                   }`}
                 >
-                  <div className="space-y-3">
+                  <div className="space-y-3 min-w-0">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
+                      <div className="min-w-0">
                         <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
                           {staff.title}
                         </span>
-                        <h3 className="font-extrabold text-sm sm:text-base text-slate-900 mt-0.5">
+                        <h3 className="font-extrabold text-sm sm:text-base text-slate-900 mt-0.5 break-words">
                           {staff.name}
                         </h3>
                       </div>
@@ -283,11 +285,11 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                     {staff.email ? (
                       <a
                         href={`mailto:${staff.email}`}
-                        className="inline-flex items-center space-x-1.5 text-blue-700 hover:text-blue-900 font-semibold truncate max-w-[200px]"
+                        className="inline-flex items-center space-x-1.5 text-blue-700 hover:text-blue-900 font-semibold truncate min-w-0 flex-1"
                         title={staff.email}
                       >
                         <Mail className="w-3.5 h-3.5 flex-shrink-0" />
@@ -347,11 +349,11 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
             {filteredPhones.map((p) => (
               <div 
                 key={p.id}
-                className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-emerald-400 hover:shadow-md transition space-y-3"
+                className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-emerald-400 hover:shadow-md transition space-y-3 min-w-0"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-extrabold text-sm sm:text-base text-slate-900">
+                  <div className="min-w-0">
+                    <h3 className="font-extrabold text-sm sm:text-base text-slate-900 break-words">
                       {p.name}
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5 font-medium">
@@ -363,7 +365,7 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+                <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <a
                     href={`tel:${p.extension}`}
                     className="bg-slate-50 hover:bg-emerald-50 active:scale-95 p-2.5 rounded-xl border border-slate-100 hover:border-emerald-200 transition group block"
@@ -427,12 +429,12 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
               />
             </div>
 
-            <div className="flex items-center space-x-1.5 overflow-x-auto w-full md:w-auto">
+            <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
               {['all', 'İngilizce', 'Fransızca', 'Almanca'].map((lang) => (
                 <button
                   key={lang}
                   onClick={() => setSelectedLanguage(lang)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+                  className={`px-3 py-1.5 min-h-[38px] rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                     selectedLanguage === lang
                       ? 'bg-blue-900 text-white shadow-xs'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
@@ -515,11 +517,11 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             {UNIT_DUTIES.map((duty) => (
               <div 
                 key={duty.code}
-                className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-4 hover:border-blue-300 transition"
+                className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-xs space-y-4 hover:border-blue-300 transition"
               >
                 <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
                   <div className="space-y-1">
@@ -578,8 +580,8 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
 
       {/* Subtab 5: Kurullar */}
       {activeSubTab === 'boards' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
@@ -615,7 +617,7 @@ export const AdvisorDirectoryView: React.FC<AdvisorDirectoryViewProps> = ({ init
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">

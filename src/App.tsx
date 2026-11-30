@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
+import { MobileDrawer } from './components/layout/MobileDrawer';
 import { BottomNav } from './components/layout/BottomNav';
 import { AuthModal } from './components/auth/AuthModal';
 import { LoginPage } from './components/auth/LoginPage';
@@ -39,6 +40,7 @@ export const AppContent: React.FC = () => {
   const [selectedTool, setSelectedTool] = useState<string>('forms');
   const [selectedUnit, setSelectedUnit] = useState<AcademicUnit | null>(null);
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [portalSettings, setPortalSettings] = useState(() => getPortalSettings());
 
   useEffect(() => {
@@ -184,6 +186,22 @@ export const AppContent: React.FC = () => {
         activeTab={activeTab}
         setActiveTab={handleSetActiveTab}
         onOpenAuth={() => setIsAuthOpen(true)}
+        onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
+      />
+
+      {/* Mobile Slide-Over Menu */}
+      <MobileDrawer
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+        activeTab={activeTab}
+        setActiveTab={handleSetActiveTab}
+        selectedTool={selectedTool}
+        setSelectedTool={setSelectedTool}
+        selectedUnitId={selectedUnit?.id || null}
+        onSelectUnit={(unit) => {
+          setSelectedUnit(unit);
+          handleSetActiveTab('unit-preview');
+        }}
       />
 
       {/* Main Layout Area */}

@@ -536,8 +536,103 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               Eşleşen kullanıcı kaydı bulunamadı.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+            <>
+              {/* Mobil Kart Görünümü */}
+              <div className="md:hidden divide-y divide-slate-100">
+                {filteredUsers.map((u) => {
+                  const isSuspended = u.status === 'suspended';
+                  return (
+                    <div key={u.email} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-full bg-[#0f2942] text-white font-bold flex items-center justify-center shrink-0 text-xs">
+                            {u.name.charAt(0)}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-slate-900 truncate">
+                              {u.title} {u.name}
+                            </div>
+                            <div className="text-[11px] text-slate-500 truncate">{u.email}</div>
+                            <div className="text-[10px] text-slate-400 truncate">{u.department}</div>
+                          </div>
+                        </div>
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
+                            isSuspended
+                              ? 'bg-rose-50 text-rose-700 border-rose-200'
+                              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          }`}
+                        >
+                          {isSuspended ? 'Askıda' : 'Aktif'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-2">
+                        <select
+                          value={u.role}
+                          onChange={(e) =>
+                            handleRoleUpdate(u.email, u.name, e.target.value as UserRole)
+                          }
+                          aria-label={`${u.name} rol seçimi`}
+                          className={`w-full min-h-[42px] px-3 py-1.5 rounded-xl border text-xs font-semibold ${ROLE_BADGE_CLASSES[u.role]}`}
+                        >
+                          <option value="instructor">Öğretim Elemanı</option>
+                          <option value="cpd_manager">Birim Sorumlusu</option>
+                          <option value="admin">Sistem Yöneticisi (Admin)</option>
+                        </select>
+
+                        {u.role === 'cpd_manager' && (
+                          <select
+                            value={u.managedUnitId || 'cpd'}
+                            onChange={(e) => handleUnitAssign(u.email, u.name, e.target.value)}
+                            aria-label={`${u.name} sorumlu birim`}
+                            className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-700"
+                          >
+                            {units.map((unit) => (
+                              <option key={unit.id} value={unit.id}>
+                                Birim: {unit.code} ({unit.shortName})
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between text-[11px] text-slate-500">
+                        <span className="font-semibold text-slate-700">{u.loginCount} giriş</span>
+                        <span>Son: {formatDateTime(u.lastLoginAt)}</span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleResetPassword(u)}
+                          className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold active:scale-95 cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>Şifre Sıfırla</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStatus(u)}
+                          className={`inline-flex items-center justify-center gap-1.5 min-h-[42px] px-3 py-1.5 rounded-xl border text-xs font-semibold active:scale-95 cursor-pointer ${
+                            isSuspended
+                              ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                              : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+                          }`}
+                        >
+                          <Ban className="w-3.5 h-3.5" />
+                          <span>{isSuspended ? 'Aktifleştir' : 'Askıya Al'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Masaüstü Tablo Görünümü */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     <th className="py-3.5 px-4">Kullanıcı</th>
@@ -643,7 +738,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   })}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
         </div>
       )}

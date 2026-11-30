@@ -5,16 +5,18 @@ import {
   Building2, 
   LogOut, 
   User as UserIcon,
-  ExternalLink
+  ExternalLink,
+  Menu
 } from 'lucide-react';
 
 interface HeaderProps {
   onOpenAuth: () => void;
+  onOpenMobileMenu?: () => void;
   activeTab: string;
   setActiveTab: (tab: string) => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenAuth, activeTab: _activeTab, setActiveTab: _setActiveTab }) => {
+export const Header: React.FC<HeaderProps> = ({ onOpenAuth, onOpenMobileMenu, activeTab: _activeTab, setActiveTab: _setActiveTab }) => {
   const { user, isAuthenticated, logout } = useAuth();
 
   return (
@@ -23,13 +25,23 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAuth, activeTab: _activeTa
         <div className="flex items-center justify-between h-16 sm:h-20">
           
           {/* Logo & University Title */}
-          <div className="flex items-center space-x-3 sm:space-x-4">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center shadow-lg border border-white/20">
-              <Building2 className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+          <div className="flex items-center space-x-2.5 sm:space-x-4 min-w-0">
+            {onOpenMobileMenu && (
+              <button
+                type="button"
+                onClick={onOpenMobileMenu}
+                aria-label="Mobil menüyü aç"
+                className="md:hidden min-w-[44px] min-h-[44px] -ml-1.5 rounded-xl flex items-center justify-center text-white hover:bg-white/10 active:scale-95 transition cursor-pointer shrink-0"
+              >
+                <Menu className="w-6 h-6" />
+              </button>
+            )}
+            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center shadow-lg border border-white/20 shrink-0">
+              <Building2 className="w-5 h-5 sm:w-7 sm:h-7 text-white" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center space-x-2">
-                <span className="font-extrabold text-base sm:text-xl tracking-tight text-white">ADÜ YDYO PORTAL</span>
+                <span className="font-extrabold text-sm sm:text-xl tracking-tight text-white truncate">ADÜ YDYO PORTAL</span>
                 <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
                   Pilot Sürüm v1.0
                 </span>
@@ -71,7 +83,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAuth, activeTab: _activeTa
                 </div>
                 <button
                   onClick={logout}
-                  className="p-1 rounded-lg text-slate-300 hover:text-rose-300 hover:bg-white/10 transition cursor-pointer"
+                  className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-slate-300 hover:text-rose-300 hover:bg-white/10 transition cursor-pointer"
                   title="Çıkış Yap"
                 >
                   <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

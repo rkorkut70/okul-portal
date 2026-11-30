@@ -23,6 +23,7 @@ import {
   CheckCircle2,
   Edit3,
   Globe,
+  GraduationCap,
 } from 'lucide-react';
 import { useAuth, resetUserCredential } from '../../context/AuthContext';
 import {
@@ -38,6 +39,7 @@ import { getPortalUnits } from '../../utils/portalConfig';
 import { AdminAnnouncementsTab } from './AdminAnnouncementsTab';
 import { AdminUnitsAndContentTab } from './AdminUnitsAndContentTab';
 import { AdminBackupTab } from './AdminBackupTab';
+import { AdminStudentListsTab } from './AdminStudentListsTab';
 import type {
   ActivityItem,
   AuditActionType,
@@ -163,7 +165,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 }) => {
   const { user, switchRole } = useAuth();
   const [activeSubTab, setActiveSubTab] = useState<
-    'users' | 'announcements' | 'content' | 'logins' | 'activities' | 'backup'
+    'users' | 'students' | 'announcements' | 'content' | 'logins' | 'activities' | 'backup'
   >('users');
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
@@ -422,6 +424,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         <div className="flex items-center gap-1.5 border-t border-slate-100 mt-5 pt-4 overflow-x-auto no-scrollbar">
           {[
             { id: 'users', label: `Kullanıcılar (${users.length})`, Icon: Users },
+            { id: 'students', label: 'Öğrenci Listeleri', Icon: GraduationCap },
             { id: 'announcements', label: 'Duyurular & Bakım', Icon: Megaphone },
             { id: 'content', label: 'Birimler & İçerik', Icon: Layers },
             { id: 'logins', label: `Girişler (${loginLogs.length})`, Icon: LogIn },
@@ -744,7 +747,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         </div>
       )}
 
-      {/* 2. DUYURULAR & BAKIM MODU */}
+      {/* 2. ÖĞRENCİ LİSTELERİ (YALNIZCA ADMİN) */}
+      {activeSubTab === 'students' && <AdminStudentListsTab />}
+
+      {/* 3. DUYURULAR & BAKIM MODU */}
       {activeSubTab === 'announcements' && (
         <AdminAnnouncementsTab
           currentUser={user}

@@ -1,17 +1,31 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { User, UserRole } from '../types';
-import { ACADEMIC_STAFF, ADMINISTRATIVE_STAFF } from '../data/schoolData';
+import { ACADEMIC_STAFF, ADMINISTRATIVE_STAFF, ACADEMIC_UNITS_DATA } from '../data/schoolData';
 import { upsertRegisteredUser, getStoredUserRole, getRegisteredUserRecord, addAuditLog } from '../utils/auditLog';
 
 const USER_STORAGE_KEY = 'adu_portal_user_v2';
 const CREDENTIALS_STORAGE_KEY = 'adu_portal_credentials_v1';
 const DEFAULT_STAFF_PASSWORD = 'ydyo2026';
 
+const ADMIN_EMAILS = new Set(['ridvan.korkut@adu.edu.tr', 'huevren@adu.edu.tr']);
+const EMAIL_ALIASES: Record<string, string> = {
+  'huevren@adu.edu.tr': 'hasan.evren@adu.edu.tr',
+};
+
+const UNIT_CODE_TO_ID: Record<string, string> = {
+  SB: 'testing',
+  MB: 'material',
+  PB: 'program',
+  CPD: 'cpd',
+  KAB: 'kab',
+};
+
 export interface StaffMatch {
   name: string;
   title: string;
   department: string;
   role: UserRole;
+  managedUnitId?: string;
   isDirectoryMember: boolean;
 }
 
@@ -19,20 +33,32 @@ export function findStaffByEmail(email: string): StaffMatch | null {
   const cleanEmail = email.trim().toLowerCase();
   if (!cleanEmail) return null;
 
+  const lookupEmail = EMAIL_ALIASES[cleanEmail] || cleanEmail;
+
   const academic = ACADEMIC_STAFF.find(
-    (s) => s.email && s.email.trim().toLowerCase() === cleanEmail
+    (s) => s.email && s.email.trim().toLowerCase() === lookupEmail
   );
   if (academic) {
     const roleText = (academic.role || '').toLowerCase();
+    const staffNameLower = academic.name.toLocaleLowerCase('tr-TR');
+    const headedUnit = ACADEMIC_UNITS_DATA.find(
+      (u) => u.head && u.head.toLocaleLowerCase('tr-TR').includes(staffNameLower)
+    );
+
     let role: UserRole = 'instructor';
-    if (roleText.includes('müdür') || cleanEmail === 'rkorkut@adu.edu.tr') {
+    let managedUnitId: string | undefined;
+
+    if (ADMIN_EMAILS.has(cleanEmail)) {
       role = 'admin';
     } else if (
+      headedUnit ||
+      roleText.includes('sorumlu') ||
       roleText.includes('cpd') ||
       roleText.includes('sürekli mesleki') ||
       cleanEmail === 'pinar.ugur@adu.edu.tr'
     ) {
       role = 'cpd_manager';
+      managedUnitId = headedUnit ? UNIT_CODE_TO_ID[headedUnit.code] || 'cpd' : 'cpd';
     }
 
     return {
@@ -40,20 +66,20 @@ export function findStaffByEmail(email: string): StaffMatch | null {
       title: academic.title || 'Öğr. Gör.',
       department: academic.dutyPlace || 'Yabancı Diller Yüksekokulu',
       role,
+      managedUnitId,
       isDirectoryMember: true,
     };
   }
 
   const adminStaff = ADMINISTRATIVE_STAFF.find(
-    (s) => s.email && s.email.trim().toLowerCase() === cleanEmail
+    (s) => s.email && s.email.trim().toLowerCase() === lookupEmail
   );
   if (adminStaff) {
-    const roleText = (adminStaff.role || '').toLowerCase();
     return {
       name: adminStaff.name,
       title: adminStaff.role || 'İdari Personel',
       department: 'Yabancı Diller Yüksekokulu İdari Birim',
-      role: roleText.includes('sekreter') ? 'admin' : 'instructor',
+      role: ADMIN_EMAILS.has(cleanEmail) ? 'admin' : 'instructor',
       isDirectoryMember: true,
     };
   }
@@ -169,8 +195,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .split('.')
       .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
       .join(' ');
-    const isCpdManager = cleanEmail.includes('cpd') || cleanEmail === 'pinar.ugur@adu.edu.tr';
     const storedRole = getStoredUserRole(cleanEmail);
+    const defaultRole: UserRole = ADMIN_EMAILS.has(cleanEmail)
+      ? 'admin'
+      : cleanEmail.includes('cpd') || cleanEmail === 'pinar.ugur@adu.edu.tr'
+      ? 'cpd_manager'
+      : 'instructor';
 
     const newUser: User = {
       id: 'usr-' + Date.now(),
@@ -178,8 +208,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       email: cleanEmail,
       title: staff?.title || 'Öğr. Gör.',
       department: staff?.department || 'Yabancı Diller Yüksekokulu',
-      role: storedRole || staff?.role || (isCpdManager ? 'cpd_manager' : 'instructor'),
-      managedUnitId: existingRecord?.managedUnitId,
+      role: storedRole || staff?.role || defaultRole,
+      managedUnitId: existingRecord?.managedUnitId || staff?.managedUnitId,
       isFirstLogin: false
     };
 
@@ -245,8 +275,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     saveCredential(cleanEmail, password);
 
     const staff = findStaffByEmail(cleanEmail);
-    const isCpdManager = cleanEmail.includes('cpd') || cleanEmail === 'pinar.ugur@adu.edu.tr';
     const storedRole = getStoredUserRole(cleanEmail);
+    const defaultRole: UserRole = ADMIN_EMAILS.has(cleanEmail)
+      ? 'admin'
+      : cleanEmail.includes('cpd') || cleanEmail === 'pinar.ugur@adu.edu.tr'
+      ? 'cpd_manager'
+      : 'instructor';
 
     const newUser: User = {
       id: 'usr-' + Date.now(),
@@ -254,7 +288,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       email: cleanEmail,
       title: title.trim() || staff?.title || 'Öğr. Gör.',
       department: department.trim() || staff?.department || 'Yabancı Diller Yüksekokulu',
-      role: storedRole || staff?.role || (isCpdManager ? 'cpd_manager' : 'instructor'),
+      role: storedRole || staff?.role || defaultRole,
+      managedUnitId: staff?.managedUnitId,
       isFirstLogin: false
     };
 

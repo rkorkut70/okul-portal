@@ -28,7 +28,9 @@ interface ActivityTimelineProps {
 
 export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities, onOpenAddModal, onOpenFolder }) => {
   const { user } = useAuth();
-  const isCpdManager = user?.role === 'cpd_manager' || user?.role === 'admin';
+  const isCpdManager =
+    user?.role === 'admin' ||
+    (user?.role === 'cpd_manager' && (!user.managedUnitId || user.managedUnitId === 'cpd'));
 
   const [statusFilter, setStatusFilter] = useState<'all' | 'upcoming' | 'completed'>('all');
   const [scopeFilter, setScopeFilter] = useState<'all' | 'Kurum İçi' | 'Kurum Dışı'>('all');
@@ -106,10 +108,13 @@ export const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ activities, 
         if (a.status !== b.status) {
           return a.status === 'upcoming' ? -1 : 1;
         }
-        // 2. Etkinlik tarihi (descending by sortDate)
+        // 2. Etkinlik tarihi (planlananlar en yakından uzağa, tamamlananlar en yeniden eskiye)
         const dateA = a.sortDate || '';
         const dateB = b.sortDate || '';
         if (dateA !== dateB) {
+          if (a.status === 'upcoming' && b.status === 'upcoming') {
+            return (dateA || '9999-99-99').localeCompare(dateB || '9999-99-99');
+          }
           return dateB.localeCompare(dateA);
         }
         // 3. Kategori

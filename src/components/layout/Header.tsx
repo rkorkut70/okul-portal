@@ -1,12 +1,15 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { GOOGLE_DRIVE_FOLDER_URL } from '../../data/mockData';
 import { 
   Building2, 
   LogOut, 
   User as UserIcon,
   ExternalLink,
-  Menu
+  Menu,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -18,6 +21,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ onOpenAuth, onOpenMobileMenu, activeTab: _activeTab, setActiveTab: _setActiveTab }) => {
   const { user, isAuthenticated, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <header className="sticky top-0 z-40 bg-[#0f2942] text-white shadow-md border-b border-slate-700/50">
@@ -53,7 +57,27 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAuth, onOpenMobileMenu, ac
           </div>
 
           {/* Right Action Area */}
-          <div className="flex items-center space-x-2 sm:space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-3">
+            {/* Tema Seçici (Aydınlık / Karanlık) */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Aydınlık temaya geç' : 'Karanlık temaya geç'}
+              title={theme === 'dark' ? 'Aydınlık Temaya Geç' : 'Karanlık Temaya Geç'}
+              className="min-w-[40px] min-h-[40px] px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 border border-white/15 flex items-center justify-center gap-1.5 text-xs font-semibold transition active:scale-95 cursor-pointer"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="w-4 h-4" />
+                  <span className="hidden lg:inline text-white">Aydınlık</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-4 h-4" />
+                  <span className="hidden lg:inline text-white">Karanlık</span>
+                </>
+              )}
+            </button>
             
             {/* Quick Google Drive Link */}
             <a

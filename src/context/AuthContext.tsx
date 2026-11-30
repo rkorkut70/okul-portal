@@ -174,6 +174,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       title: staff?.title || 'Öğr. Gör.',
       department: staff?.department || 'Yabancı Diller Yüksekokulu',
       role: storedRole || staff?.role || (isCpdManager ? 'cpd_manager' : 'instructor'),
+      managedUnitId: existingRecord?.managedUnitId,
       isFirstLogin: false
     };
 

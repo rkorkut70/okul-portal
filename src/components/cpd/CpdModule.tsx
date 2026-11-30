@@ -32,7 +32,9 @@ export const CpdModule: React.FC<CpdModuleProps> = ({
   defaultSubTab = 'activities'
 }) => {
   const { user } = useAuth();
-  const isCpdManager = user?.role === 'cpd_manager' || user?.role === 'admin';
+  const isCpdManager =
+    user?.role === 'admin' ||
+    (user?.role === 'cpd_manager' && (!user.managedUnitId || user.managedUnitId === 'cpd'));
 
   const [activeSubTab, setActiveSubTab] = useState<'activities' | 'workshops' | 'documents' | 'about'>(defaultSubTab);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);

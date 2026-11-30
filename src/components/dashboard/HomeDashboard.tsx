@@ -62,7 +62,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const upcomingAnnouncements = activeAnnouncements.filter(
     (a) => a.placement === 'upcoming_events'
   );
-  const upcomingCpdActivities = activities.filter((a) => a.status === 'upcoming');
+  const upcomingCpdActivities = activities
+    .filter((a) => a.status === 'upcoming')
+    .slice()
+    .sort((a, b) => (a.sortDate || '9999-99-99').localeCompare(b.sortDate || '9999-99-99'));
 
   const recentActivities = CPD_ACTIVITIES.slice(0, 3);
   const pinnedDocs = CPD_DRIVE_DOCUMENTS.filter(d => d.isPinned).slice(0, 3);
@@ -159,23 +162,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
       )}
 
-      {/* Fast Shortcuts: 4 Pillars (Pusula & Piksel 2x2 Mobile / 4x1 Desktop Grid) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+      {/* Fast Shortcuts: 4 Pillars (Kompakt Mobil 2x2 / Masaüstü 4x1 Grid) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         
         {/* Shortcut 1 - CPD */}
         <div 
           onClick={() => setActiveTab('cpd')}
-          className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-blue-400 hover:shadow-md transition active:scale-95 cursor-pointer space-y-1.5 sm:space-y-2 group flex flex-col justify-between"
+          className="bg-white p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs hover:border-blue-400 hover:shadow-md transition active:scale-95 cursor-pointer group flex items-center gap-2.5 sm:flex-col sm:items-start sm:justify-between sm:gap-2 min-h-[52px]"
         >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-blue-800 flex items-center justify-center font-bold group-hover:scale-105 transition">
-            <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-blue-700" />
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-50 text-blue-800 flex items-center justify-center font-bold group-hover:scale-105 transition shrink-0">
+            <GraduationCap className="w-4 h-4 text-blue-700" />
           </div>
-          <div>
-            <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-blue-700 transition line-clamp-1">
+          <div className="min-w-0">
+            <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-blue-700 transition truncate">
               CPD Faaliyetleri
             </h4>
-            <p className="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-2 mt-0.5">
-              Çalıştaylar, seminerler ve katılım belgeleri.
+            <p className="hidden sm:block text-[11px] text-slate-500 leading-snug line-clamp-1 mt-0.5">
+              Çalıştaylar, seminerler ve belgeler.
             </p>
           </div>
         </div>
@@ -183,17 +186,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         {/* Shortcut 2 - Drive */}
         <div 
           onClick={() => setActiveTab('documents')}
-          className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-amber-400 hover:shadow-md transition active:scale-95 cursor-pointer space-y-1.5 sm:space-y-2 group flex flex-col justify-between"
+          className="bg-white p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs hover:border-amber-400 hover:shadow-md transition active:scale-95 cursor-pointer group flex items-center gap-2.5 sm:flex-col sm:items-start sm:justify-between sm:gap-2 min-h-[52px]"
         >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold group-hover:scale-105 transition">
-            <HardDrive className="w-4 h-4 sm:w-5 sm:h-5 text-amber-700" />
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center font-bold group-hover:scale-105 transition shrink-0">
+            <HardDrive className="w-4 h-4 text-amber-700" />
           </div>
-          <div>
-            <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-amber-700 transition line-clamp-1">
+          <div className="min-w-0">
+            <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-amber-700 transition truncate">
               Ortak Drive
             </h4>
-            <p className="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-2 mt-0.5">
-              Birimlerin resmi belge arşivi ve yönergeler.
+            <p className="hidden sm:block text-[11px] text-slate-500 leading-snug line-clamp-1 mt-0.5">
+              Resmi belge arşivi ve yönergeler.
             </p>
           </div>
         </div>
@@ -201,17 +204,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         {/* Shortcut 3 - Ders Programı */}
         <div 
           onClick={() => { setActiveTab('tools'); setSelectedTool('schedule'); }}
-          className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-teal-400 hover:shadow-md transition active:scale-95 cursor-pointer space-y-1.5 sm:space-y-2 group flex flex-col justify-between"
+          className="bg-white p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs hover:border-teal-400 hover:shadow-md transition active:scale-95 cursor-pointer group flex items-center gap-2.5 sm:flex-col sm:items-start sm:justify-between sm:gap-2 min-h-[52px]"
         >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center font-bold group-hover:scale-105 transition">
-            <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-teal-700" />
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center font-bold group-hover:scale-105 transition shrink-0">
+            <Clock className="w-4 h-4 text-teal-700" />
           </div>
-          <div>
-            <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-teal-700 transition line-clamp-1">
+          <div className="min-w-0">
+            <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-teal-700 transition truncate">
               Ders Programı
             </h4>
-            <p className="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-2 mt-0.5">
-              Hoca, şube ve oda anlık durum sorgusu.
+            <p className="hidden sm:block text-[11px] text-slate-500 leading-snug line-clamp-1 mt-0.5">
+              Hoca, şube ve oda durum sorgusu.
             </p>
           </div>
         </div>
@@ -219,17 +222,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         {/* Shortcut 4 - Not Hesaplayıcı */}
         <div 
           onClick={() => { setActiveTab('tools'); setSelectedTool('grade'); }}
-          className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs hover:border-emerald-400 hover:shadow-md transition active:scale-95 cursor-pointer space-y-1.5 sm:space-y-2 group flex flex-col justify-between"
+          className="bg-white p-2.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs hover:border-emerald-400 hover:shadow-md transition active:scale-95 cursor-pointer group flex items-center gap-2.5 sm:flex-col sm:items-start sm:justify-between sm:gap-2 min-h-[52px]"
         >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold group-hover:scale-105 transition">
-            <Calculator className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-700" />
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold group-hover:scale-105 transition shrink-0">
+            <Calculator className="w-4 h-4 text-emerald-700" />
           </div>
-          <div>
-            <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-emerald-700 transition line-clamp-1">
+          <div className="min-w-0">
+            <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-emerald-700 transition truncate">
               Not Hesaplama
             </h4>
-            <p className="text-[11px] sm:text-xs text-slate-500 leading-snug line-clamp-2 mt-0.5">
-              Vize-final yüzdelerine göre harf notu simülatörü.
+            <p className="hidden sm:block text-[11px] text-slate-500 leading-snug line-clamp-1 mt-0.5">
+              Vize-final harf notu simülatörü.
             </p>
           </div>
         </div>

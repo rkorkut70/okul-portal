@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Calendar, Search, CheckCircle2, Clock } from 'lucide-react';
 import { EXAM_SCHEDULE_ITEMS } from '../../data/examScheduleData';
+import { formatTurkishDate } from '../../utils/dateFormat';
 
 export const UnitExamsSection: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | 'upcoming' | 'completed'>('all');
@@ -204,8 +205,8 @@ export const UnitExamsSection: React.FC = () => {
                 <div className="text-xs sm:text-sm font-bold text-slate-900">{ex.title}</div>
                 <div className="text-xs text-slate-600">{ex.dateText}</div>
               </div>
-              <span className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 self-start sm:self-center shrink-0">
-                {ex.sortDate}
+              <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 self-start sm:self-center shrink-0">
+                {formatTurkishDate(ex.sortDate)}
               </span>
             </div>
           ))

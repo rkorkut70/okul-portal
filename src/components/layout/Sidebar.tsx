@@ -3,7 +3,6 @@ import { getPortalUnits, PORTAL_CONFIG_EVENT } from '../../utils/portalConfig';
 import type { AcademicUnit } from '../../types';
 import { 
   Home, 
-  GraduationCap, 
   Wrench, 
   FileText, 
   Calendar, 
@@ -62,25 +61,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             >
               <Home className={`w-4 h-4 ${activeTab === 'home' ? 'text-blue-700' : 'text-slate-400'}`} />
               <span>Genel Bakış & Pano</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('cpd')}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
-                activeTab === 'cpd'
-                  ? 'bg-blue-900 text-white shadow-sm'
-                  : 'text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <div className="flex items-center space-x-3 truncate">
-                <GraduationCap className={`w-4 h-4 ${activeTab === 'cpd' ? 'text-amber-300' : 'text-blue-600'}`} />
-                <span className="truncate">CPD Birimi (Pilot)</span>
-              </div>
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                activeTab === 'cpd' ? 'bg-amber-400 text-slate-900' : 'bg-emerald-100 text-emerald-800'
-              }`}>
-                Aktif
-              </span>
             </button>
           </div>
         </div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getPortalCalendarEvents, PORTAL_CONFIG_EVENT } from '../../utils/portalConfig';
 import { UNIVERSITY_CALENDAR_SECTIONS } from '../../data/academicCalendarData';
 import { EXAM_SCHEDULE_ITEMS } from '../../data/examScheduleData';
+import { formatTurkishDate, formatTurkishDateRange } from '../../utils/dateFormat';
 import type { CalendarEvent } from '../../types';
 import { 
   Calendar as CalendarIcon, 
@@ -385,7 +386,7 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
                 <div className="inline-flex items-center space-x-1.5 text-xs font-extrabold text-slate-800 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
                   <Clock className="w-3.5 h-3.5 text-slate-500" />
                   <span>
-                    {ev.startDate} {ev.endDate ? `— ${ev.endDate}` : ''}
+                    {formatTurkishDateRange(ev.startDate, ev.endDate)}
                   </span>
                 </div>
 
@@ -577,8 +578,8 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
                   <div className="text-xs sm:text-sm font-bold text-slate-900">{ex.title}</div>
                   <div className="text-xs text-slate-600">{ex.dateText}</div>
                 </div>
-                <span className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 self-start sm:self-center shrink-0">
-                  {ex.sortDate}
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 self-start sm:self-center shrink-0">
+                  {formatTurkishDate(ex.sortDate)}
                 </span>
               </div>
             ))}

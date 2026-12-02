@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   X,
   Home,
-  GraduationCap,
   HardDrive,
   Globe,
   Clock,
@@ -103,24 +102,6 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
             >
               <Home className="w-4 h-4 text-blue-700 shrink-0" />
               <span>Genel Bakış & Pano</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigateTab('cpd')}
-              className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition active:scale-95 ${
-                activeTab === 'cpd'
-                  ? 'bg-[#0f2942] text-white'
-                  : 'text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              <span className="flex items-center gap-3">
-                <GraduationCap className={`w-4 h-4 shrink-0 ${activeTab === 'cpd' ? 'text-amber-300' : 'text-blue-600'}`} />
-                <span>CPD Birimi (Pilot)</span>
-              </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">
-                Aktif
-              </span>
             </button>
 
             <button

@@ -40,6 +40,7 @@ export const AppContent: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>(() => (isAdminUrl() ? 'admin' : 'home'));
   const [selectedTool, setSelectedTool] = useState<string>('forms');
   const [selectedUnit, setSelectedUnit] = useState<AcademicUnit | null>(null);
+  const [documentsInitialPath, setDocumentsInitialPath] = useState<string[]>([]);
   const [focusedActivityId, setFocusedActivityId] = useState<string | null>(null);
   const [isAuthOpen, setIsAuthOpen] = useState<boolean>(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
@@ -251,7 +252,7 @@ export const AppContent: React.FC = () => {
           )}
 
           {activeTab === 'documents' && (
-            <DriveDocumentBrowser documents={documents} />
+            <DriveDocumentBrowser documents={documents} initialPath={documentsInitialPath} />
           )}
 
           {activeTab === 'tools' && (
@@ -268,6 +269,10 @@ export const AppContent: React.FC = () => {
               onViewAdvisors={() => {
                 handleSetActiveTab('tools');
                 setSelectedTool('advisors');
+              }}
+              onOpenDriveFolder={(path) => {
+                setDocumentsInitialPath(path);
+                handleSetActiveTab('documents');
               }}
             />
           )}

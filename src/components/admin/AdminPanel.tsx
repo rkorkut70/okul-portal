@@ -421,7 +421,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         </div>
 
         {/* Alt Sekmeler */}
-        <div className="flex items-center gap-1.5 border-t border-slate-100 mt-5 pt-4 overflow-x-auto no-scrollbar">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 border-t border-slate-100 mt-5 pt-4">
           {[
             { id: 'users', label: `Kullanıcılar (${users.length})`, Icon: Users },
             { id: 'students', label: 'Öğrenci Listeleri', Icon: GraduationCap },
@@ -435,14 +435,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               key={id}
               type="button"
               onClick={() => setActiveSubTab(id as typeof activeSubTab)}
-              className={`inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition active:scale-95 cursor-pointer ${
+              className={`inline-flex items-center justify-center sm:justify-start gap-2 min-h-[44px] w-full sm:w-auto px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 cursor-pointer ${
                 activeSubTab === id
                   ? 'bg-[#0f2942] text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  : 'text-slate-600 bg-slate-50 sm:bg-transparent hover:bg-slate-100'
               }`}
             >
-              <Icon className="w-4 h-4" />
-              <span>{label}</span>
+              <Icon className="w-4 h-4 shrink-0" />
+              <span className="truncate">{label}</span>
             </button>
           ))}
         </div>

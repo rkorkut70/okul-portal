@@ -200,11 +200,11 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
         </div>
 
         {/* Scope Switcher: YDYO Öncelikli vs Genel & Diğer Birimler */}
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
           <button
             type="button"
             onClick={() => setCalendarScope('ydyo')}
-            className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
+            className={`min-h-[42px] w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 text-center ${
               calendarScope === 'ydyo'
                 ? 'bg-[#0f2942] text-white shadow-xs'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -215,7 +215,7 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
           <button
             type="button"
             onClick={() => setCalendarScope('university')}
-            className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
+            className={`min-h-[42px] w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 text-center ${
               calendarScope === 'university'
                 ? 'bg-[#0f2942] text-white shadow-xs'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -226,7 +226,7 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
           <button
             type="button"
             onClick={() => setCalendarScope('exams')}
-            className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
+            className={`min-h-[42px] w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 text-center ${
               calendarScope === 'exams'
                 ? 'bg-[#0f2942] text-white shadow-xs'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -267,14 +267,14 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
       {calendarScope === 'ydyo' && (
         <>
           {/* Toolbar: Term Tabs, Search & Category Filters */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           
           {/* Term Selector */}
-          <div className="inline-flex p-1 bg-slate-100 rounded-xl text-xs font-semibold self-start sm:self-auto overflow-x-auto max-w-full">
+          <div className="grid grid-cols-2 sm:inline-flex sm:flex-wrap gap-1 p-1 bg-slate-100 rounded-xl text-xs font-semibold w-full sm:w-auto">
             <button
               onClick={() => setSelectedTerm('all')}
-              className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
+              className={`min-h-[40px] px-3 py-1.5 rounded-lg transition text-center cursor-pointer active:scale-95 ${
                 selectedTerm === 'all' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -284,7 +284,7 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
               <button
                 key={term}
                 onClick={() => setSelectedTerm(term)}
-                className={`px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
+                className={`min-h-[40px] px-3 py-1.5 rounded-lg transition text-center cursor-pointer active:scale-95 ${
                   selectedTerm === term ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -295,29 +295,29 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
 
           {/* Search Box */}
           <div className="relative sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Sınav veya etkinlik ara..."
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-600 focus:outline-none"
+              className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-600 focus:outline-none"
             />
           </div>
 
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center space-x-1.5 overflow-x-auto pt-1 border-t border-slate-100">
-          <span className="text-[11px] font-semibold text-slate-400 mr-1">Filtre:</span>
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100">
+          <span className="col-span-2 sm:col-span-1 text-[11px] font-semibold text-slate-400 mr-1">Filtre:</span>
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`text-[11px] px-2.5 py-1 rounded-lg transition whitespace-nowrap font-medium cursor-pointer ${
+              className={`min-h-[40px] text-xs px-3 py-1.5 rounded-xl transition font-semibold cursor-pointer active:scale-95 text-center truncate ${
                 selectedCategory === cat
-                  ? 'bg-indigo-900 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-indigo-900 text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
               {cat === 'all' ? 'Tümü' : cat}

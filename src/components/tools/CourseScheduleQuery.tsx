@@ -352,7 +352,7 @@ export const CourseScheduleQuery: React.FC = () => {
           <span className="text-[10px] text-slate-400 hidden sm:inline">Kolay ayırt etmek için renk kodları atanmıştır</span>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 -mx-1 px-1">
+        <div className="flex flex-wrap items-center gap-1.5 py-1">
           {/* Section badges preview */}
           <span className="px-2 py-0.5 rounded-md text-[11px] bg-sky-100 text-sky-900 border border-sky-300 font-bold whitespace-nowrap">
             🇬🇧 İHS: İngilizce
@@ -364,7 +364,7 @@ export const CourseScheduleQuery: React.FC = () => {
             🇫🇷 FHS: Fransızca
           </span>
 
-          <span className="text-slate-300">|</span>
+          <span className="text-slate-300 hidden sm:inline">|</span>
 
           {/* Skill badges preview */}
           <span className="px-2 py-0.5 rounded-md text-[11px] bg-blue-100 text-blue-900 border border-blue-200 font-bold whitespace-nowrap">
@@ -380,7 +380,7 @@ export const CourseScheduleQuery: React.FC = () => {
             MET/GRAM/EXP
           </span>
 
-          <span className="text-slate-300">|</span>
+          <span className="text-slate-300 hidden sm:inline">|</span>
 
           {/* Room badge preview */}
           <span className="px-2 py-0.5 rounded-md text-[11px] bg-slate-900 text-emerald-300 font-mono font-bold flex items-center space-x-1 whitespace-nowrap">
@@ -433,18 +433,18 @@ export const CourseScheduleQuery: React.FC = () => {
             </button>
           </div>
 
-          {/* Language filter pills (Scrollable with no scrollbar on mobile) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 -mx-1 px-1">
-            <div className="flex items-center text-xs text-slate-400 mr-1 flex-shrink-0">
+          {/* Language filter pills (Pusula: 2-col mobile grid, flex-wrap desktop) */}
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full sm:w-auto">
+            <div className="col-span-2 sm:col-span-1 flex items-center text-xs text-slate-400 mr-1 flex-shrink-0">
               <Filter className="w-3 h-3 mr-1" />
               <span>Dil:</span>
             </div>
             <button
               onClick={() => setLangFilter(-1)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer active:scale-95 whitespace-nowrap ${
+              className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer active:scale-95 text-center ${
                 langFilter === -1
                   ? 'bg-teal-700 text-white font-bold shadow-2xs'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
               Tümü
@@ -453,10 +453,10 @@ export const CourseScheduleQuery: React.FC = () => {
               <button
                 key={lang}
                 onClick={() => setLangFilter(idx)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer active:scale-95 whitespace-nowrap ${
+                className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer active:scale-95 text-center ${
                   langFilter === idx
                     ? 'bg-teal-700 text-white font-bold shadow-2xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 {lang}
@@ -465,18 +465,18 @@ export const CourseScheduleQuery: React.FC = () => {
           </div>
         </div>
 
-        {/* Day Selector Chips (Ajan Pusula: Hızlı Gün Filtresi) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs -mx-1 px-1">
-          <span className="text-slate-400 font-medium mr-1 flex items-center flex-shrink-0">
+        {/* Day Selector Chips (Ajan Pusula: 2-col mobile grid, flex-wrap desktop) */}
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 text-xs">
+          <span className="col-span-2 sm:col-span-1 text-slate-400 font-medium mr-1 flex items-center flex-shrink-0">
             <CalendarDays className="w-3 h-3 mr-1" />
             <span>Gün:</span>
           </span>
           <button
             onClick={() => setDayFilter(-1)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer whitespace-nowrap active:scale-95 ${
+            className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer active:scale-95 text-center ${
               dayFilter === -1
                 ? 'bg-slate-800 text-white font-bold'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
             Haftalık (Tümü)
@@ -488,12 +488,12 @@ export const CourseScheduleQuery: React.FC = () => {
               <button
                 key={dayName}
                 onClick={() => setDayFilter(idx)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer whitespace-nowrap active:scale-95 flex items-center space-x-1 ${
+                className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer active:scale-95 flex items-center justify-center space-x-1 ${
                   isSelected
                     ? 'bg-teal-600 text-white font-bold shadow-2xs'
                     : isToday
                     ? 'bg-emerald-100 text-emerald-900 font-bold border border-emerald-300'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 <span>{dayName}</span>

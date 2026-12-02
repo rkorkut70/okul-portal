@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 
 const OFFICIAL_CALENDAR_URL = 'https://idari.adu.edu.tr/db/ogrenciisleri/tr/page-810';
-const STORAGE_KEY = 'adu_portal_user_calendar';
+const STORAGE_KEY = 'adu_portal_user_calendar_v2';
 
 interface AcademicCalendarViewProps {
   defaultScope?: 'ydyo' | 'university' | 'exams';
@@ -27,24 +27,41 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
   defaultScope = 'ydyo',
 }) => {
   const [events, setEvents] = useState<CalendarEvent[]>(() => {
+    localStorage.removeItem('adu_portal_user_calendar');
+    const official = getPortalCalendarEvents();
+    const officialIds = new Set(official.map((e) => e.id));
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) {
+          const customOnly = parsed.filter((e: CalendarEvent) => !officialIds.has(e.id));
+          return [...customOnly, ...official];
+        }
       } catch {
         // ignore
       }
     }
-    return getPortalCalendarEvents();
+    return official;
   });
 
   useEffect(() => {
     const sync = () => {
+      const official = getPortalCalendarEvents();
+      const officialIds = new Set(official.map((e) => e.id));
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) {
-        setEvents(getPortalCalendarEvents());
+      let customOnly: CalendarEvent[] = [];
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            customOnly = parsed.filter((e: CalendarEvent) => !officialIds.has(e.id));
+          }
+        } catch {
+          // ignore
+        }
       }
+      setEvents([...customOnly, ...official]);
     };
     window.addEventListener(PORTAL_CONFIG_EVENT, sync);
     return () => window.removeEventListener(PORTAL_CONFIG_EVENT, sync);
@@ -75,7 +92,9 @@ export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
   const categories = ['all', 'Sınavlar', 'Kayıt & Harç', 'Ders Dönemi', 'Resmi Tatil'];
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    const officialIds = new Set(getPortalCalendarEvents().map((e) => e.id));
+    const customOnly = events.filter((e) => !officialIds.has(e.id));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customOnly));
   }, [events]);
 
   const handleAddEvent = (e: React.FormEvent) => {

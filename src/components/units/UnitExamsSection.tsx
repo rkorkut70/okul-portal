@@ -22,10 +22,20 @@ export const UnitExamsSection: React.FC = () => {
   const upcomingCount = enriched.filter((e) => !e.isCompleted).length;
   const completedCount = enriched.filter((e) => e.isCompleted).length;
 
-  const groups = useMemo(
-    () => Array.from(new Set(EXAM_SCHEDULE_ITEMS.map((e) => e.groupLabel))),
-    []
-  );
+  const groups = useMemo(() => {
+    const map = new Map<string, { groupLabel: string; shortTitle: string; branches: string }>();
+    for (const item of EXAM_SCHEDULE_ITEMS) {
+      if (!map.has(item.groupLabel)) {
+        const shortTitle = item.groupLabel.replace(/\s*\([^)]*\)\s*$/, '').trim();
+        map.set(item.groupLabel, {
+          groupLabel: item.groupLabel,
+          shortTitle,
+          branches: item.branches,
+        });
+      }
+    }
+    return Array.from(map.values());
+  }, []);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -115,26 +125,32 @@ export const UnitExamsSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setSelectedGroup('all')}
-            className={`w-full md:w-auto min-w-0 min-h-[42px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer flex items-center justify-center text-center leading-tight active:scale-95 ${
+            className={`w-full md:w-auto min-w-0 min-h-[48px] px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer flex flex-col items-center justify-center text-center leading-tight active:scale-95 ${
               selectedGroup === 'all'
                 ? 'bg-[#0f2942] text-white'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
-            <span className="truncate">Tüm Programlar</span>
+            <span>Tüm Programlar</span>
+            <span className="text-[10px] font-medium opacity-80 mt-0.5">
+              {EXAM_SCHEDULE_ITEMS.length} Sınav
+            </span>
           </button>
           {groups.map((grp) => (
             <button
-              key={grp}
+              key={grp.groupLabel}
               type="button"
-              onClick={() => setSelectedGroup(grp)}
-              className={`w-full md:w-auto min-w-0 min-h-[42px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer flex items-center justify-center text-center leading-tight active:scale-95 ${
-                selectedGroup === grp
+              onClick={() => setSelectedGroup(grp.groupLabel)}
+              className={`w-full md:w-auto min-w-0 min-h-[48px] px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer flex flex-col items-center justify-center text-center leading-tight active:scale-95 ${
+                selectedGroup === grp.groupLabel
                   ? 'bg-teal-600 text-white font-bold'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              <span className="truncate">{grp}</span>
+              <span>{grp.shortTitle}</span>
+              <span className="text-[10px] font-medium opacity-85 mt-0.5">
+                {grp.branches}
+              </span>
             </button>
           ))}
         </div>

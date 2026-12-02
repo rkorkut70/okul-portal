@@ -5,6 +5,7 @@ import type {
   CalendarEvent,
   PortalAnnouncement,
   PortalSettings,
+  UnitDocument,
   UsefulLinkItem,
 } from '../types';
 
@@ -15,6 +16,7 @@ const SETTINGS_KEY = 'adu_portal_settings_v1';
 const UNITS_KEY = 'adu_portal_units_v1';
 const LINKS_KEY = 'adu_portal_links_v1';
 const CALENDAR_KEY = 'adu_portal_calendar_v1';
+const UNIT_DOCS_KEY = 'adu_portal_unit_docs_v1';
 
 const DEFAULT_SETTINGS: PortalSettings = {
   maintenanceEnabled: false,
@@ -102,6 +104,24 @@ export function getPortalCalendarEvents(): CalendarEvent[] {
 
 export function savePortalCalendarEvents(events: CalendarEvent[]): void {
   localStorage.setItem(CALENDAR_KEY, JSON.stringify(events));
+  emitConfigUpdate();
+}
+
+export function getPortalUnitDocuments(unitId?: string): UnitDocument[] {
+  try {
+    const raw = localStorage.getItem(UNIT_DOCS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    const list: UnitDocument[] = Array.isArray(parsed) ? parsed : [];
+    if (!unitId) return list;
+    return list.filter((d) => d.unitId === unitId || d.unitCode === unitId);
+  } catch {
+    return [];
+  }
+}
+
+export function savePortalUnitDocuments(docs: UnitDocument[]): void {
+  localStorage.setItem(UNIT_DOCS_KEY, JSON.stringify(docs));
   emitConfigUpdate();
 }
 

@@ -4,6 +4,7 @@ import { ActivityTimeline } from './ActivityTimeline';
 import { DriveDocumentBrowser } from './DriveDocumentBrowser';
 import { CpdAdminModal } from './CpdAdminModal';
 import { UnitMembersSection } from '../units/UnitMembersSection';
+import { UnitUploadedDocsSection } from '../units/UnitUploadedDocsSection';
 import { UNIT_LOGOS } from '../../data/unitLogos';
 import { useAuth } from '../../context/AuthContext';
 import { 
@@ -391,7 +392,10 @@ export const CpdModule: React.FC<CpdModuleProps> = ({
       )}
 
       {activeSubTab === 'documents' && (
-        <DriveDocumentBrowser documents={documents} initialPath={initialDrivePath} />
+        <div className="space-y-5">
+          <UnitUploadedDocsSection unitId="cpd" unitCode="CPD" />
+          <DriveDocumentBrowser documents={documents} initialPath={initialDrivePath} />
+        </div>
       )}
 
       {activeSubTab === 'about' && (

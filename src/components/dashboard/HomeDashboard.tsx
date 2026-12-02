@@ -9,6 +9,7 @@ import {
   getPortalUsefulLinks,
   PORTAL_CONFIG_EVENT,
 } from '../../utils/portalConfig';
+import { formatTurkishDate } from '../../utils/dateFormat';
 import { 
   GraduationCap, 
   HardDrive, 
@@ -43,7 +44,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onOpenExamUnit,
 }) => {
   const [selectedUnitCode, setSelectedUnitCode] = useState<string | null>(null);
-  const [upcomingTab, setUpcomingTab] = useState<'events' | 'exams'>('events');
+  const [upcomingTab, setUpcomingTab] = useState<'events' | 'exams' | 'updates'>('events');
   const [examLangFilter, setExamLangFilter] = useState<'Tümü' | 'İngilizce' | 'Fransızca' | 'Almanca'>('Tümü');
   const [announcements, setAnnouncements] = useState(() => getPortalAnnouncements());
   const [units, setUnits] = useState(() => getPortalUnits());
@@ -64,10 +65,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     .sort((a, b) => Number(b.isPinned) - Number(a.isPinned));
 
   const generalAnnouncements = activeAnnouncements.filter(
-    (a) => a.placement !== 'upcoming_events'
+    (a) => a.placement !== 'upcoming_events' && a.placement !== 'guncel_bilgilendirme'
   );
   const upcomingAnnouncements = activeAnnouncements.filter(
     (a) => a.placement === 'upcoming_events'
+  );
+  const guncelBilgilendirmeler = activeAnnouncements.filter(
+    (a) => a.placement === 'guncel_bilgilendirme'
   );
   const upcomingCpdActivities = activities
     .filter((a) => a.status === 'upcoming')
@@ -318,42 +322,52 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-sm sm:text-base font-black text-slate-900">
-                    {upcomingTab === 'events' ? 'Yaklaşan Etkinlikler' : 'Yaklaşan Sınavlar'}
+                    {upcomingTab === 'events'
+                      ? 'Yaklaşan Etkinlikler'
+                      : upcomingTab === 'exams'
+                      ? 'Yaklaşan Sınavlar'
+                      : 'Güncel Bilgilendirme'}
                   </h3>
                   <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
                     {upcomingTab === 'events'
                       ? `${upcomingCpdActivities.length + upcomingAnnouncements.length} Etkinlik`
-                      : `${filteredUpcomingExams.length} Sınav`}
+                      : upcomingTab === 'exams'
+                      ? `${filteredUpcomingExams.length} Sınav`
+                      : `${guncelBilgilendirmeler.length} Bilgilendirme`}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500">
-                  Tarih yaklaştıkça renk yoğunluğu artar (Acil: ≤7 gün • Yakın: 8–21 gün • Planlı: 22+ gün).
+                  {upcomingTab === 'updates'
+                    ? 'Birim sorumluları tarafından paylaşılan güncel duyuru ve bilgilendirmeler.'
+                    : 'Tarih yaklaştıkça renk yoğunluğu artar (Acil: ≤7 gün • Yakın: 8–21 gün • Planlı: 22+ gün).'}
                 </p>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                if (upcomingTab === 'events') {
-                  setActiveTab('cpd');
-                } else if (onOpenExamUnit) {
-                  onOpenExamUnit();
-                } else {
-                  setActiveTab('tools');
-                  setSelectedTool('exams');
-                }
-              }}
-              className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 hover:underline self-start sm:self-auto cursor-pointer min-h-[36px]"
-            >
-              <span>{upcomingTab === 'events' ? 'Tüm CPD Takvimi' : 'Sınav Birimi Takvimi'}</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
+            {upcomingTab !== 'updates' && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (upcomingTab === 'events') {
+                    setActiveTab('cpd');
+                  } else if (onOpenExamUnit) {
+                    onOpenExamUnit();
+                  } else {
+                    setActiveTab('tools');
+                    setSelectedTool('exams');
+                  }
+                }}
+                className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 hover:underline self-start sm:self-auto cursor-pointer min-h-[36px]"
+              >
+                <span>{upcomingTab === 'events' ? 'Tüm CPD Takvimi' : 'Sınav Birimi Takvimi'}</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
-          {/* Sekmeler: Yaklaşan Etkinlikler | Yaklaşan Sınavlar */}
+          {/* Sekmeler: Yaklaşan Etkinlikler | Yaklaşan Sınavlar | Güncel Bilgilendirme */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex p-1 bg-slate-100 rounded-xl gap-1">
+            <div className="grid grid-cols-1 sm:inline-flex sm:flex-wrap p-1 bg-slate-100 rounded-xl gap-1 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setUpcomingTab('events')}
@@ -375,6 +389,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 }`}
               >
                 Yaklaşan Sınavlar ({upcomingExams.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setUpcomingTab('updates')}
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 ${
+                  upcomingTab === 'updates'
+                    ? 'bg-[#0f2942] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Güncel Bilgilendirme ({guncelBilgilendirmeler.length})
               </button>
             </div>
 
@@ -517,6 +542,66 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   </button>
                 );
               })}
+            </div>
+          )
+        )}
+
+        {upcomingTab === 'updates' && (
+          guncelBilgilendirmeler.length === 0 ? (
+            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-500">
+              Birim sorumluları tarafından eklenmiş güncel bilgilendirme bulunmamaktadır.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {guncelBilgilendirmeler.map((ann) => (
+                <div
+                  key={ann.id}
+                  className={`p-4 rounded-2xl border border-l-4 space-y-2 flex flex-col justify-between shadow-2xs ${
+                    ann.level === 'urgent'
+                      ? 'border-l-rose-600 border-rose-200 bg-rose-50/50'
+                      : ann.level === 'warning'
+                      ? 'border-l-amber-500 border-amber-200 bg-amber-50/50'
+                      : 'border-l-blue-600 border-blue-200/80 bg-blue-50/40'
+                  }`}
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#0f2942] text-white">
+                        {ann.unitCode ? `${ann.unitCode}${ann.unitName ? ` · ${ann.unitName}` : ''}` : 'Birim Bilgilendirmesi'}
+                      </span>
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                          ann.level === 'urgent'
+                            ? 'bg-rose-600 text-white'
+                            : ann.level === 'warning'
+                            ? 'bg-amber-400 text-slate-950'
+                            : 'bg-blue-600 text-white'
+                        }`}
+                      >
+                        {ann.level === 'urgent'
+                          ? 'Acil'
+                          : ann.level === 'warning'
+                          ? 'Önemli'
+                          : 'Bilgilendirme'}
+                      </span>
+                      {(ann.eventDate || ann.createdAt) && (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">
+                          {formatTurkishDate(ann.eventDate || ann.createdAt.slice(0, 10))}
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="text-xs sm:text-sm font-bold text-slate-900">{ann.title}</h4>
+                    <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
+                      {ann.content}
+                    </p>
+                  </div>
+                  {ann.authorName && (
+                    <div className="text-[11px] font-semibold text-slate-500 pt-1.5 border-t border-slate-200/60">
+                      {ann.authorName}
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           )
         )}

@@ -9,6 +9,7 @@ import { AuthModal } from './components/auth/AuthModal';
 import { LoginPage } from './components/auth/LoginPage';
 import { AdminPanel } from './components/admin/AdminPanel';
 import { UnitUnderConstructionPage } from './components/units/UnitUnderConstructionPage';
+import { UnitManagerPanel } from './components/units/UnitManagerPanel';
 import { addAuditLog } from './utils/auditLog';
 import { getPortalSettings, getPortalUnits, PORTAL_CONFIG_EVENT } from './utils/portalConfig';
 import { HomeDashboard } from './components/dashboard/HomeDashboard';
@@ -280,6 +281,23 @@ export const AppContent: React.FC = () => {
               onOpenDriveFolder={(path) => {
                 setDocumentsInitialPath(path);
                 handleSetActiveTab('documents');
+              }}
+            />
+          )}
+
+          {activeTab === 'unit-admin' && (
+            <UnitManagerPanel
+              onBackHome={() => handleSetActiveTab('home')}
+              onOpenUnit={(unitId) => {
+                if (unitId === 'cpd') {
+                  handleSetActiveTab('cpd');
+                  return;
+                }
+                const targetUnit = getPortalUnits().find((u) => u.id === unitId);
+                if (targetUnit) {
+                  setSelectedUnit(targetUnit);
+                  handleSetActiveTab('unit-preview');
+                }
               }}
             />
           )}

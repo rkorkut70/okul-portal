@@ -129,11 +129,31 @@ export interface PortalAnnouncement {
   title: string;
   content: string;
   level: 'info' | 'warning' | 'urgent';
-  placement?: 'general' | 'upcoming_events';
+  placement?: 'general' | 'upcoming_events' | 'guncel_bilgilendirme';
   eventDate?: string;
+  unitId?: string;
+  unitCode?: string;
+  unitName?: string;
+  authorName?: string;
   createdAt: string;
   isPinned: boolean;
   isActive: boolean;
+}
+
+export interface UnitDocument {
+  id: string;
+  unitId: string;
+  unitCode: string;
+  title: string;
+  description?: string;
+  category: string;
+  fileName: string;
+  fileSize: string;
+  mimeType: string;
+  dataUrl?: string;
+  externalUrl?: string;
+  uploadedBy: string;
+  uploadedAt: string;
 }
 
 export interface PortalSettings {

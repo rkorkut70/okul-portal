@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getPortalUnits, PORTAL_CONFIG_EVENT } from '../../utils/portalConfig';
+import { useAuth } from '../../context/AuthContext';
 import type { AcademicUnit } from '../../types';
 import { 
   Home, 
@@ -13,7 +14,8 @@ import {
   Layers,
   Clock,
   Globe,
-  Users
+  Users,
+  ShieldCheck
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -33,7 +35,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   selectedUnitId,
   onSelectUnit
 }) => {
+  const { user } = useAuth();
   const [units, setUnits] = useState(() => getPortalUnits());
+  const isUnitManager = user?.role === 'cpd_manager' || user?.role === 'admin';
+  const managedUnit = units.find((u) => u.id === user?.managedUnitId);
 
   useEffect(() => {
     const sync = () => setUnits(getPortalUnits());
@@ -44,6 +49,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside className="w-64 bg-white border border-slate-200/80 rounded-2xl shadow-2xs hidden md:flex md:flex-col justify-between self-start select-none shrink-0">
       <div className="p-3.5 space-y-4">
+
+        {/* Birim Sorumlusu Admin Bölümü (Sol Menünün En Üstünde) */}
+        {isUnitManager && (
+          <div className="pb-3 border-b border-slate-100">
+            <div className="text-[11px] font-bold text-amber-700 uppercase tracking-wider mb-2 px-3 flex items-center justify-between">
+              <span>Birim Yönetimi</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold">
+                {managedUnit?.code || 'Admin'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('unit-admin')}
+              className={`w-full min-h-[42px] flex items-center space-x-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
+                activeTab === 'unit-admin'
+                  ? 'bg-[#0f2942] text-white shadow-sm'
+                  : 'bg-amber-50 text-amber-950 border border-amber-200 hover:bg-amber-100'
+              }`}
+            >
+              <ShieldCheck className={`w-4 h-4 shrink-0 ${activeTab === 'unit-admin' ? 'text-amber-400' : 'text-amber-700'}`} />
+              <span className="truncate">Belge &amp; Bilgilendirme Ekle</span>
+            </button>
+          </div>
+        )}
         
         {/* Main Navigation */}
         <div>

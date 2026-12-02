@@ -12,8 +12,10 @@ import {
   ExternalLink,
   Layers,
   Sparkles,
+  ShieldCheck,
 } from 'lucide-react';
 import { getPortalUnits, PORTAL_CONFIG_EVENT } from '../../utils/portalConfig';
+import { useAuth } from '../../context/AuthContext';
 import { GOOGLE_DRIVE_FOLDER_URL } from '../../data/mockData';
 import type { AcademicUnit } from '../../types';
 
@@ -39,6 +41,10 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
   onSelectUnit,
 }) => {
   const [units, setUnits] = useState(() => getPortalUnits());
+
+  const { user } = useAuth();
+  const isUnitManager = user?.role === 'cpd_manager' || user?.role === 'admin';
+  const managedUnit = units.find((u) => u.id === user?.managedUnitId);
 
   useEffect(() => {
     const sync = () => setUnits(getPortalUnits());
@@ -86,6 +92,30 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
 
         {/* Kaydırılabilir Menü İçeriği */}
         <div className="flex-1 overflow-y-auto p-4 space-y-6 pb-8">
+          {/* Birim Sorumlusu Admin Bölümü */}
+          {isUnitManager && (
+            <div className="space-y-1.5 pb-4 border-b border-slate-100">
+              <div className="text-[11px] font-bold text-amber-700 uppercase tracking-wider px-2 flex items-center justify-between">
+                <span>Birim Yönetimi</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold">
+                  {managedUnit?.code || 'Admin'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigateTab('unit-admin')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95 ${
+                  activeTab === 'unit-admin'
+                    ? 'bg-[#0f2942] text-white'
+                    : 'bg-amber-50 text-amber-950 border border-amber-200 hover:bg-amber-100'
+                }`}
+              >
+                <ShieldCheck className={`w-4 h-4 shrink-0 ${activeTab === 'unit-admin' ? 'text-amber-400' : 'text-amber-700'}`} />
+                <span>Belge &amp; Bilgilendirme Ekle</span>
+              </button>
+            </div>
+          )}
+
           {/* Ana Menü */}
           <div className="space-y-1.5">
             <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2">

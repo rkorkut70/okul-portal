@@ -18,6 +18,7 @@ import { UNIT_LOGOS } from '../../data/unitLogos';
 import { DriveDocumentBrowser } from '../cpd/DriveDocumentBrowser';
 import { UnitMembersSection } from './UnitMembersSection';
 import { UnitExamsSection } from './UnitExamsSection';
+import { UnitUploadedDocsSection } from './UnitUploadedDocsSection';
 
 interface UnitUnderConstructionPageProps {
   unit: AcademicUnit;
@@ -192,7 +193,10 @@ export const UnitUnderConstructionPage: React.FC<UnitUnderConstructionPageProps>
       {isExamUnit && activeSubTab === 'exams' && <UnitExamsSection />}
 
       {activeSubTab === 'documents' && (
-        <DriveDocumentBrowser documents={[]} initialPath={drivePath} />
+        <div className="space-y-5">
+          <UnitUploadedDocsSection unitId={unit.id} unitCode={unit.code} />
+          <DriveDocumentBrowser documents={[]} initialPath={drivePath} />
+        </div>
       )}
 
       {activeSubTab === 'about' && (

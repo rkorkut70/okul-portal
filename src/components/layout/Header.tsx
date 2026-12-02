@@ -2,8 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { GOOGLE_DRIVE_FOLDER_URL } from '../../data/mockData';
+import ydyLogo from '../../assets/ydy-logo.jpg';
 import { 
-  Building2, 
   LogOut, 
   User as UserIcon,
   ExternalLink,
@@ -77,9 +77,11 @@ export const Header: React.FC<HeaderProps> = ({
                 <Menu className="w-6 h-6" />
               </button>
             )}
-            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center shadow-lg border border-white/20 shrink-0">
-              <Building2 className="w-5 h-5 sm:w-7 sm:h-7 text-white" />
-            </div>
+            <img
+              src={ydyLogo}
+              alt="ADÜ Yabancı Diller Yüksekokulu Logosu"
+              className="w-9 h-9 sm:w-12 sm:h-12 rounded-full object-cover bg-white p-0.5 shadow-lg border border-white/30 shrink-0"
+            />
             <div className="min-w-0">
               <div className="flex items-center space-x-2">
                 <span className="font-extrabold text-sm sm:text-xl tracking-tight text-white truncate">ADÜ YDYO PORTAL</span>

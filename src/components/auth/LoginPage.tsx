@@ -16,6 +16,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useAuth, findStaffByEmail } from '../../context/AuthContext';
+import ydyLogo from '../../assets/ydy-logo.jpg';
 
 export const LoginPage: React.FC = () => {
   const { loginWithPassword, startFirstTimeRegister, completeFirstTimeRegister } = useAuth();
@@ -135,11 +136,18 @@ export const LoginPage: React.FC = () => {
           <div className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-blue-400/10 blur-2xl pointer-events-none" />
 
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-2.5 bg-white/10 border border-white/15 px-3.5 py-2 rounded-xl mb-6">
-              <ShieldCheck className="w-5 h-5 text-amber-400 shrink-0" />
-              <span className="text-xs font-semibold tracking-wide text-amber-100 uppercase">
-                ADÜ YDYO Kurumsal Erişim
-              </span>
+            <div className="flex items-center gap-3.5 mb-6">
+              <img
+                src={ydyLogo}
+                alt="ADÜ YDYO Logosu"
+                className="w-14 h-14 rounded-full object-cover bg-white p-0.5 shadow-md border border-white/30 shrink-0"
+              />
+              <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3.5 py-2 rounded-xl">
+                <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
+                <span className="text-xs font-semibold tracking-wide text-amber-100 uppercase">
+                  ADÜ YDYO Kurumsal Erişim
+                </span>
+              </div>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug mb-3">

@@ -154,7 +154,7 @@ export const LoginPage: React.FC = () => {
               Yabancı Diller Yüksekokulu Portalı
             </h1>
             <p className="text-sm text-slate-300 leading-relaxed mb-8">
-              Akademik kadro duyuruları, Sürekli Mesleki Gelişim (CPD) etkinlik arşivi ve ortak belge deposuna güvenli erişim sağlayın.
+              Ders programları, sınav ve akademik takvimler, birim çalışma alanları ile kurumsal belge arşivine tek noktadan güvenli erişim sağlayın.
             </p>
 
             <div className="space-y-4">
@@ -163,9 +163,9 @@ export const LoginPage: React.FC = () => {
                   <CalendarDays className="w-4 h-4 text-amber-400" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-white">CPD Etkinlik ve Eğitim Özeti</h2>
+                  <h2 className="text-sm font-semibold text-white">Birimler, Sınav ve Akademik Takvim</h2>
                   <p className="text-xs text-slate-300 mt-0.5">
-                    Gerçekleşen eğitim özetleri, katılım kayıtları ve etkinlik belgeleri tek noktada.
+                    Koordinatörlükler, CPD etkinlikleri, yaklaşan sınavlar ve güncel ADÜ/YDYO akademik takvimleri tek ekranda.
                   </p>
                 </div>
               </div>
@@ -175,9 +175,9 @@ export const LoginPage: React.FC = () => {
                   <FolderOpen className="w-4 h-4 text-amber-400" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-white">Web Belge ve Klasör Gezgini</h2>
+                  <h2 className="text-sm font-semibold text-white">Ders Programı, Şubeler ve Belgeler</h2>
                   <p className="text-xs text-slate-300 mt-0.5">
-                    Drive klasörlerine gitmeden portal içinden belge ve görselleri önizleyin.
+                    Canlı ders programı sorgulama, sınıf listeleri, form/dilekçe şablonları ve el kitaplarına hızlı erişim.
                   </p>
                 </div>
               </div>

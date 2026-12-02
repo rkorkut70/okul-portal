@@ -56,9 +56,9 @@ export const CpdModule: React.FC<CpdModuleProps> = ({
       
       {/* CPD Birimi Header Card */}
       <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-xs relative overflow-hidden">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           
-          <div className="flex items-start space-x-3 sm:space-x-4">
+          <div className="flex items-start space-x-3 sm:space-x-4 flex-1 min-w-0">
             {UNIT_LOGOS.CPD ? (
               <img
                 src={UNIT_LOGOS.CPD}

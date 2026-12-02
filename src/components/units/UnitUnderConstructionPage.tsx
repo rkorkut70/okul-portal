@@ -58,45 +58,45 @@ export const UnitUnderConstructionPage: React.FC<UnitUnderConstructionPageProps>
   return (
     <div className="space-y-6">
       {/* Birim Başlık Kartı + Tek Satır Sekme Çubuğu */}
-      <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-start space-x-3 sm:space-x-4 flex-1 min-w-0">
+      <div className="bg-white rounded-3xl p-3.5 sm:p-5 border border-slate-200/80 shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4">
+          <div className="flex items-center space-x-3.5 sm:space-x-4 flex-1 min-w-0">
             {unitLogo ? (
               <img
                 src={unitLogo}
                 alt={`${unit.name} Logosu`}
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-contain bg-white p-1.5 shadow-md border border-slate-200 flex-shrink-0"
+                className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-2xl object-contain bg-white p-1.5 shadow-md border border-slate-200 flex-shrink-0"
               />
             ) : isUnitActive ? (
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center text-white shadow-lg flex-shrink-0">
-                <Calendar className="w-8 h-8 sm:w-9 sm:h-9" />
+              <div className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center text-white shadow-lg flex-shrink-0">
+                <Calendar className="w-10 h-10 sm:w-12 sm:h-12" />
               </div>
             ) : (
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#0f2942] to-indigo-900 flex items-center justify-center text-amber-400 shadow-lg flex-shrink-0">
-                <Construction className="w-8 h-8 sm:w-9 sm:h-9" />
+              <div className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-2xl bg-gradient-to-br from-[#0f2942] to-indigo-900 flex items-center justify-center text-amber-400 shadow-lg flex-shrink-0">
+                <Construction className="w-10 h-10 sm:w-12 sm:h-12" />
               </div>
             )}
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 tracking-wide uppercase">
+            <div className="space-y-1 min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 tracking-wide uppercase">
                   {unit.code}
                 </span>
                 {isUnitActive ? (
-                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                     <UserCheck className="w-3 h-3" />
                     <span>Aktif Modül</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
                     <Clock className="w-3 h-3" />
                     <span>Yapım Aşamasında</span>
                   </span>
                 )}
               </div>
-              <h1 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-[clamp(0.95rem,2.1vw,1.35rem)] font-black text-slate-900 tracking-tight leading-snug">
                 {unit.name}
               </h1>
-              <p className="text-xs text-slate-500 max-w-2xl leading-relaxed">
+              <p className="text-[11px] sm:text-xs text-slate-500 max-w-2xl leading-snug">
                 {unit.description || `${unit.shortName} modülü hazırlanmaktadır. Belge deposu, yönerge ve birim üyelerine aşağıdan erişebilirsiniz.`}
               </p>
             </div>

@@ -55,35 +55,35 @@ export const CpdModule: React.FC<CpdModuleProps> = ({
     <div className="space-y-6">
       
       {/* CPD Birimi Header Card */}
-      <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-xs relative overflow-hidden">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white rounded-3xl p-3.5 sm:p-5 border border-slate-200/80 shadow-xs relative overflow-hidden">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4">
           
-          <div className="flex items-start space-x-3 sm:space-x-4 flex-1 min-w-0">
+          <div className="flex items-center space-x-3.5 sm:space-x-4 flex-1 min-w-0">
             {UNIT_LOGOS.CPD ? (
               <img
                 src={UNIT_LOGOS.CPD}
                 alt="CPD Birimi Logosu"
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-contain bg-white p-1.5 shadow-md border border-slate-200 flex-shrink-0"
+                className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-2xl object-contain bg-white p-1.5 shadow-md border border-slate-200 flex-shrink-0"
               />
             ) : (
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center text-white shadow-lg flex-shrink-0">
-                <GraduationCap className="w-8 h-8 sm:w-10 sm:h-10" />
+              <div className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center text-white shadow-lg flex-shrink-0">
+                <GraduationCap className="w-10 h-10 sm:w-12 sm:h-12" />
               </div>
             )}
-            <div className="space-y-1">
-              <div className="flex items-center space-x-2">
-                <span className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 tracking-wide uppercase">
+            <div className="space-y-1 min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 tracking-wide uppercase">
                   Akademik Birim 01 (Pilot)
                 </span>
-                <span className="inline-flex items-center text-[10px] sm:text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                <span className="inline-flex items-center text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                   <UserCheck className="w-3 h-3 mr-1" />
                   Aktif Modül
                 </span>
               </div>
-              <h1 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-[clamp(0.95rem,2.1vw,1.35rem)] font-black text-slate-900 tracking-tight leading-snug">
                 Sürekli Mesleki Gelişim Birimi (CPD)
               </h1>
-              <p className="text-xs text-slate-500 max-w-2xl leading-relaxed">
+              <p className="text-[11px] sm:text-xs text-slate-500 max-w-2xl leading-snug">
                 Öğretim elemanlarımızın pedagojik, dijital ve bilimsel yetkinliklerini artırmaya yönelik hizmet içi eğitimler, çalıştaylar ve akreditasyon döküman merkezi.
               </p>
             </div>

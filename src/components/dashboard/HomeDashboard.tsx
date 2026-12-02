@@ -7,8 +7,11 @@ import {
   getPortalAnnouncements,
   getPortalUnits,
   getPortalUsefulLinks,
+  canUserViewAnnouncement,
+  getAnnouncementAudienceLabel,
   PORTAL_CONFIG_EVENT,
 } from '../../utils/portalConfig';
+import { useAuth } from '../../context/AuthContext';
 import { formatTurkishDate } from '../../utils/dateFormat';
 import { 
   GraduationCap, 
@@ -43,6 +46,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onSelectActivity,
   onOpenExamUnit,
 }) => {
+  const { user } = useAuth();
   const [selectedUnitCode, setSelectedUnitCode] = useState<string | null>(null);
   const [upcomingTab, setUpcomingTab] = useState<'events' | 'exams' | 'updates'>('events');
   const [examLangFilter, setExamLangFilter] = useState<'Tümü' | 'İngilizce' | 'Fransızca' | 'Almanca'>('Tümü');
@@ -61,7 +65,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   }, []);
 
   const activeAnnouncements = [...announcements]
-    .filter((a) => a.isActive)
+    .filter((a) => a.isActive && canUserViewAnnouncement(a, user))
     .sort((a, b) => Number(b.isPinned) - Number(a.isPinned));
 
   const generalAnnouncements = activeAnnouncements.filter(
@@ -584,6 +588,11 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                           ? 'Önemli'
                           : 'Bilgilendirme'}
                       </span>
+                      {ann.audience && ann.audience !== 'all' && (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          {getAnnouncementAudienceLabel(ann)}
+                        </span>
+                      )}
                       {(ann.eventDate || ann.createdAt) && (
                         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">
                           {formatTurkishDate(ann.eventDate || ann.createdAt.slice(0, 10))}

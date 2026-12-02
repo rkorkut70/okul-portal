@@ -1,5 +1,5 @@
 import { ACADEMIC_UNITS, ACADEMIC_CALENDAR_EVENTS } from '../data/mockData';
-import { USEFUL_LINKS } from '../data/schoolData';
+import { USEFUL_LINKS, ACADEMIC_UNITS_DATA } from '../data/schoolData';
 import type {
   AcademicUnit,
   CalendarEvent,
@@ -7,6 +7,7 @@ import type {
   PortalSettings,
   UnitDocument,
   UsefulLinkItem,
+  User,
 } from '../types';
 
 export const PORTAL_CONFIG_EVENT = 'adu-portal-config-updated';
@@ -123,6 +124,51 @@ export function getPortalUnitDocuments(unitId?: string): UnitDocument[] {
 export function savePortalUnitDocuments(docs: UnitDocument[]): void {
   localStorage.setItem(UNIT_DOCS_KEY, JSON.stringify(docs));
   emitConfigUpdate();
+}
+
+export function getAnnouncementAudienceLabel(ann: PortalAnnouncement): string {
+  switch (ann.audience) {
+    case 'unit_members':
+      return ann.unitCode ? `Sadece ${ann.unitCode} Üyeleri` : 'Sadece Birim Üyeleri';
+    case 'managers':
+      return 'Birim Sorumluları & Yönetim';
+    case 'custom':
+      return 'Belirli Kişiler';
+    default:
+      return 'Herkes';
+  }
+}
+
+export function canUserViewAnnouncement(ann: PortalAnnouncement, user: User | null): boolean {
+  if (!ann.audience || ann.audience === 'all') return true;
+  if (!user) return false;
+  if (user.role === 'admin') return true;
+
+  const userEmail = user.email.trim().toLowerCase();
+  if (ann.authorEmail && ann.authorEmail.trim().toLowerCase() === userEmail) return true;
+  if (ann.unitId && user.managedUnitId === ann.unitId) return true;
+
+  if (ann.audience === 'managers') {
+    return user.role === 'cpd_manager';
+  }
+
+  if (ann.audience === 'unit_members') {
+    const unitData = ACADEMIC_UNITS_DATA.find((u) => u.code === ann.unitCode);
+    if (!unitData) return false;
+    const userNameNorm = user.name.trim().toLocaleLowerCase('tr-TR');
+    const inHead = (unitData.head || '').toLocaleLowerCase('tr-TR').includes(userNameNorm);
+    const inMembers = (unitData.members || []).some((m) =>
+      m.toLocaleLowerCase('tr-TR').includes(userNameNorm)
+    );
+    return inHead || inMembers;
+  }
+
+  if (ann.audience === 'custom') {
+    const allowed = (ann.targetEmails || []).map((e) => e.trim().toLowerCase());
+    return allowed.includes(userEmail);
+  }
+
+  return true;
 }
 
 export function exportFullPortalBackup(): string {

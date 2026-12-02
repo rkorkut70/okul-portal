@@ -20,11 +20,12 @@ import {
   getPortalUnits,
   getPortalUnitDocuments,
   savePortalUnitDocuments,
+  getAnnouncementAudienceLabel,
   PORTAL_CONFIG_EVENT,
 } from '../../utils/portalConfig';
 import { addAuditLog } from '../../utils/auditLog';
 import { formatTurkishDate } from '../../utils/dateFormat';
-import type { PortalAnnouncement, UnitDocument } from '../../types';
+import type { AnnouncementAudience, PortalAnnouncement, UnitDocument } from '../../types';
 
 interface UnitManagerPanelProps {
   onBackHome: () => void;
@@ -77,6 +78,8 @@ export const UnitManagerPanel: React.FC<UnitManagerPanelProps> = ({
   const [annTitle, setAnnTitle] = useState('');
   const [annContent, setAnnContent] = useState('');
   const [annLevel, setAnnLevel] = useState<'info' | 'warning' | 'urgent'>('info');
+  const [annAudience, setAnnAudience] = useState<AnnouncementAudience>('all');
+  const [annTargetEmails, setAnnTargetEmails] = useState('');
   const [annDate, setAnnDate] = useState('');
   const [annPinned, setAnnPinned] = useState(true);
 
@@ -179,17 +182,36 @@ export const UnitManagerPanel: React.FC<UnitManagerPanelProps> = ({
       return;
     }
 
+    const parsedTargetEmails =
+      annAudience === 'custom'
+        ? annTargetEmails
+            .split(/[,;\s]+/)
+            .map((s) => s.trim().toLowerCase())
+            .filter(Boolean)
+        : undefined;
+
+    if (annAudience === 'custom' && (!parsedTargetEmails || parsedTargetEmails.length === 0)) {
+      setFeedback({
+        type: 'error',
+        text: 'Belirli kişiler seçeneği için en az bir @adu.edu.tr e-posta adresi girin.',
+      });
+      return;
+    }
+
     const newAnn: PortalAnnouncement = {
       id: `guncel-${Date.now()}`,
       title: annTitle.trim(),
       content: annContent.trim(),
       level: annLevel,
       placement: 'guncel_bilgilendirme',
+      audience: annAudience,
+      targetEmails: parsedTargetEmails,
       eventDate: annDate.trim() || undefined,
       unitId: activeUnit.id,
       unitCode: activeUnit.code,
       unitName: activeUnit.shortName || activeUnit.name,
       authorName: `${user.title} ${user.name}`.trim(),
+      authorEmail: user.email.trim().toLowerCase(),
       createdAt: new Date().toISOString(),
       isPinned: annPinned,
       isActive: true,
@@ -210,6 +232,8 @@ export const UnitManagerPanel: React.FC<UnitManagerPanelProps> = ({
     setAnnContent('');
     setAnnDate('');
     setAnnLevel('info');
+    setAnnAudience('all');
+    setAnnTargetEmails('');
     setFeedback({
       type: 'success',
       text: 'Güncel Bilgilendirme eklendi ve Ana Sayfadaki "Güncel Bilgilendirme" sekmesinde yayınlandı.',
@@ -496,6 +520,38 @@ export const UnitManagerPanel: React.FC<UnitManagerPanelProps> = ({
               </div>
             </div>
 
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700">Kimler Görebilir? (Görünürlük)</label>
+              <select
+                value={annAudience}
+                onChange={(e) => setAnnAudience(e.target.value as AnnouncementAudience)}
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              >
+                <option value="all">Herkes (Tüm Portal Kullanıcıları)</option>
+                <option value="unit_members">
+                  Sadece Birim Üyeleri ({activeUnit?.code || 'Birim'})
+                </option>
+                <option value="managers">Sadece Birim Sorumluları &amp; Yönetim</option>
+                <option value="custom">Belirli Kişiler (E-posta ile)</option>
+              </select>
+            </div>
+
+            {annAudience === 'custom' && (
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700">
+                  Hedef E-posta Adresleri (Virgülle ayırın) *
+                </label>
+                <input
+                  type="text"
+                  value={annTargetEmails}
+                  onChange={(e) => setAnnTargetEmails(e.target.value)}
+                  placeholder="ornek1@adu.edu.tr, ornek2@adu.edu.tr"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  required
+                />
+              </div>
+            )}
+
             <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
@@ -553,6 +609,9 @@ export const UnitManagerPanel: React.FC<UnitManagerPanelProps> = ({
                             : ann.level === 'warning'
                             ? 'Önemli'
                             : 'Bilgilendirme'}
+                        </span>
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          Görünürlük: {getAnnouncementAudienceLabel(ann)}
                         </span>
                         {ann.eventDate && (
                           <span className="text-[10px] font-semibold text-slate-600">

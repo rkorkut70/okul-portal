@@ -124,17 +124,22 @@ export interface RegisteredUserRecord {
   loginCount: number;
 }
 
+export type AnnouncementAudience = 'all' | 'unit_members' | 'managers' | 'custom';
+
 export interface PortalAnnouncement {
   id: string;
   title: string;
   content: string;
   level: 'info' | 'warning' | 'urgent';
   placement?: 'general' | 'upcoming_events' | 'guncel_bilgilendirme';
+  audience?: AnnouncementAudience;
+  targetEmails?: string[];
   eventDate?: string;
   unitId?: string;
   unitCode?: string;
   unitName?: string;
   authorName?: string;
+  authorEmail?: string;
   createdAt: string;
   isPinned: boolean;
   isActive: boolean;

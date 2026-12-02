@@ -111,30 +111,30 @@ export const UnitExamsSection: React.FC = () => {
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-wrap gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setSelectedGroup('all')}
-            className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+            className={`w-full md:w-auto min-w-0 min-h-[42px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition cursor-pointer flex items-center justify-center text-center leading-tight active:scale-95 ${
               selectedGroup === 'all'
                 ? 'bg-[#0f2942] text-white'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
-            Tüm Programlar
+            <span className="truncate">Tüm Programlar</span>
           </button>
           {groups.map((grp) => (
             <button
               key={grp}
               type="button"
               onClick={() => setSelectedGroup(grp)}
-              className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              className={`w-full md:w-auto min-w-0 min-h-[42px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition cursor-pointer flex items-center justify-center text-center leading-tight active:scale-95 ${
                 selectedGroup === grp
                   ? 'bg-teal-600 text-white font-bold'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              {grp}
+              <span className="truncate">{grp}</span>
             </button>
           ))}
         </div>

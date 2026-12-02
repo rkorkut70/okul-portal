@@ -65,15 +65,15 @@ export const UnitUnderConstructionPage: React.FC<UnitUnderConstructionPageProps>
               <img
                 src={unitLogo}
                 alt={`${unit.name} Logosu`}
-                className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-contain bg-white p-1 shadow-md border border-slate-200 flex-shrink-0"
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-contain bg-white p-1.5 shadow-md border border-slate-200 flex-shrink-0"
               />
             ) : isUnitActive ? (
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center text-white shadow-lg flex-shrink-0">
-                <Calendar className="w-6 h-6 sm:w-7 sm:h-7" />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center text-white shadow-lg flex-shrink-0">
+                <Calendar className="w-8 h-8 sm:w-9 sm:h-9" />
               </div>
             ) : (
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#0f2942] to-indigo-900 flex items-center justify-center text-amber-400 shadow-lg flex-shrink-0">
-                <Construction className="w-6 h-6 sm:w-7 sm:h-7" />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#0f2942] to-indigo-900 flex items-center justify-center text-amber-400 shadow-lg flex-shrink-0">
+                <Construction className="w-8 h-8 sm:w-9 sm:h-9" />
               </div>
             )}
             <div className="space-y-1">

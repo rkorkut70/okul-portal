@@ -63,11 +63,11 @@ export const CpdModule: React.FC<CpdModuleProps> = ({
               <img
                 src={UNIT_LOGOS.CPD}
                 alt="CPD Birimi Logosu"
-                className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-contain bg-white p-1 shadow-md border border-slate-200 flex-shrink-0"
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-contain bg-white p-1.5 shadow-md border border-slate-200 flex-shrink-0"
               />
             ) : (
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center text-white shadow-lg flex-shrink-0">
-                <GraduationCap className="w-6 h-6 sm:w-8 sm:h-8" />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center text-white shadow-lg flex-shrink-0">
+                <GraduationCap className="w-8 h-8 sm:w-10 sm:h-10" />
               </div>
             )}
             <div className="space-y-1">

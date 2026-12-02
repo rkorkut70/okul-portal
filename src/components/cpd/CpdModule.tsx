@@ -3,6 +3,7 @@ import type { ActivityItem, DriveDocument } from '../../types';
 import { ActivityTimeline } from './ActivityTimeline';
 import { DriveDocumentBrowser } from './DriveDocumentBrowser';
 import { CpdAdminModal } from './CpdAdminModal';
+import { UnitMembersSection } from '../units/UnitMembersSection';
 import { useAuth } from '../../context/AuthContext';
 import { 
   GraduationCap, 
@@ -15,7 +16,8 @@ import {
   UserCheck,
   Sparkles,
   Phone,
-  FileText
+  FileText,
+  Users
 } from 'lucide-react';
 
 interface CpdModuleProps {
@@ -38,7 +40,7 @@ export const CpdModule: React.FC<CpdModuleProps> = ({
     user?.role === 'admin' ||
     (user?.role === 'cpd_manager' && (!user.managedUnitId || user.managedUnitId === 'cpd'));
 
-  const [activeSubTab, setActiveSubTab] = useState<'activities' | 'workshops' | 'documents' | 'about'>(defaultSubTab);
+  const [activeSubTab, setActiveSubTab] = useState<'activities' | 'workshops' | 'documents' | 'about' | 'members'>(defaultSubTab);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [initialDrivePath, setInitialDrivePath] = useState<string[]>([]);
 
@@ -159,6 +161,18 @@ export const CpdModule: React.FC<CpdModuleProps> = ({
           >
             <Info className="w-3.5 h-3.5" />
             <span>Birim Yönergesi</span>
+          </button>
+
+          <button
+            onClick={() => setActiveSubTab('members')}
+            className={`flex items-center space-x-2 px-3 sm:px-4 py-2 sm:py-2.5 min-h-[40px] rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer active:scale-95 ${
+              activeSubTab === 'members'
+                ? 'bg-blue-900 text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>Birim Üyeleri</span>
           </button>
         </div>
 
@@ -401,6 +415,11 @@ export const CpdModule: React.FC<CpdModuleProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Birim Üyeleri */}
+      {activeSubTab === 'members' && (
+        <UnitMembersSection unitCode="CPD" managerEmail="pinar.ugur@adu.edu.tr" />
       )}
 
       {/* Add Activity Modal for Authorized Users */}

@@ -9,6 +9,7 @@
     "sync:data": "py scripts/sync_all.py",
     "sync:students": "py scripts/sync_student_lists.py",
     "sync:calendar": "py scripts/sync_academic_calendar.py",
+    "sync:exams": "py scripts/sync_exam_schedules.py",
     "lint": "oxlint",
     "preview": "vite preview"
   },

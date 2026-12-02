@@ -21,7 +21,9 @@ export const ToolsHub: React.FC<ToolsHubProps> = ({ selectedTool, setSelectedToo
       {(selectedTool === 'advisors' || selectedTool === 'duties') && (
         <AdvisorDirectoryView initialTab={selectedTool === 'duties' ? 'duties' : 'staff'} />
       )}
-      {selectedTool === 'calendar' && <AcademicCalendarView />}
+      {(selectedTool === 'calendar' || selectedTool === 'exams') && (
+        <AcademicCalendarView defaultScope={selectedTool === 'exams' ? 'exams' : 'ydyo'} />
+      )}
       {selectedTool === 'forms' && <TemplatesHub />}
       {selectedTool === 'grade' && <GradeCalculator />}
       {selectedTool === 'assignment' && (

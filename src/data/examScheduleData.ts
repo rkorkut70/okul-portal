@@ -1,0 +1,472 @@
+// Bu dosya docs/Sinav takvimi/*.docx dosyalarından scripts/sync_exam_schedules.py ile otomatik üretilmiştir.
+export interface ExamScheduleItem {
+  id: string;
+  language: 'İngilizce' | 'Fransızca' | 'Almanca';
+  level: 'Alt Kur' | 'Üst Kur' | 'Tüm Şubeler';
+  groupLabel: string;
+  category: 'Quiz' | 'Ara Sınav' | 'YDYS' | 'Proje / Ödev';
+  title: string;
+  dateText: string;
+  sortDate: string;
+  endDate: string;
+  branches: string;
+}
+
+export const EXAM_SCHEDULE_ITEMS: ExamScheduleItem[] = [
+  {
+    "id": "exam-1",
+    "language": "Almanca",
+    "level": "Tüm Şubeler",
+    "groupLabel": "Almanca Hazırlık (AHS 101–103)",
+    "category": "Quiz",
+    "title": "Quiz I – Leseverstehen & Wortschatz (%3)",
+    "dateText": "26 Ekim 2026 Pazartesi Saat: 09.30",
+    "sortDate": "2026-10-26",
+    "endDate": "2026-10-26",
+    "branches": "AHS 101–103"
+  },
+  {
+    "id": "exam-9",
+    "language": "Fransızca",
+    "level": "Alt Kur",
+    "groupLabel": "Fransızca Alt Kur (FHS 102–103)",
+    "category": "Quiz",
+    "title": "Quiz I – Compréhension orale & Grammaire (%3)",
+    "dateText": "30 Ekim 2026 Cuma Saat: 11.30 FHS 102 – FHS 103",
+    "sortDate": "2026-10-30",
+    "endDate": "2026-10-30",
+    "branches": "FHS 102–103"
+  },
+  {
+    "id": "exam-23",
+    "language": "İngilizce",
+    "level": "Alt Kur",
+    "groupLabel": "İngilizce Alt Kur (İHS 112–117)",
+    "category": "Quiz",
+    "title": "Quiz I – Listening&Reading (%3)",
+    "dateText": "04 Kasım 2026 Çarşamba Saat: 13:30 İHS 112-İHS 113-İHS 114-İHS 115-İHS 116-İHS 117",
+    "sortDate": "2026-11-04",
+    "endDate": "2026-11-04",
+    "branches": "İHS 112–117"
+  },
+  {
+    "id": "exam-32",
+    "language": "İngilizce",
+    "level": "Üst Kur",
+    "groupLabel": "İngilizce Üst Kur (İHS 101–111)",
+    "category": "Quiz",
+    "title": "Quiz I – Listening&Reading (%4)",
+    "dateText": "04 Kasım 2026 Çarşamba Saat: 13:30 İHS 101 – 102 - İHS 106 - İHS 108 - İHS 109 05 Kasım 2026 Perşembe Saat: 13:30 İHS 103 – İHS 104 – İHS 105 – İHS 107 – İHS 110 – İHS 111",
+    "sortDate": "2026-11-04",
+    "endDate": "2026-11-05",
+    "branches": "İHS 101–111"
+  },
+  {
+    "id": "exam-17",
+    "language": "Fransızca",
+    "level": "Üst Kur",
+    "groupLabel": "Fransızca Üst Kur (FHS 101)",
+    "category": "Quiz",
+    "title": "Quiz I – Compréhension orale & Grammaire (%5)",
+    "dateText": "06 Kasım 2026 Cuma Saat: 11.30 FHS 101",
+    "sortDate": "2026-11-06",
+    "endDate": "2026-11-06",
+    "branches": "FHS 101"
+  },
+  {
+    "id": "exam-5",
+    "language": "Almanca",
+    "level": "Tüm Şubeler",
+    "groupLabel": "Almanca Hazırlık (AHS 101–103)",
+    "category": "Ara Sınav",
+    "title": "Ara Sınav I (%6)",
+    "dateText": "Yazılı: 09 Kasım 2026 Pazartesi • Saat: 10.30 • Sözlü: 10 Kasım 2026 Salı • Saat: 09.30 (AHS 102 – AHS 103) Saat: 13.30 (AHS 101)",
+    "sortDate": "2026-11-09",
+    "endDate": "2026-11-10",
+    "branches": "AHS 101–103"
+  },
+  {
+    "id": "exam-13",
+    "language": "Fransızca",
+    "level": "Alt Kur",
+    "groupLabel": "Fransızca Alt Kur (FHS 102–103)",
+    "category": "Ara Sınav",
+    "title": "Ara Sınav I (%6)",
+    "dateText": "Yazılı: 10 Kasım 2026 Salı • Saat: 10.30 FHS 102 – FHS 103 • Sözlü: 11 Kasım 2026 Çarşamba • FHS 102: Saat: 09.30 FHS 103: Saat: 13.30",
+    "sortDate": "2026-11-10",
+    "endDate": "2026-11-11",
+    "branches": "FHS 102–103"
+  },
+  {
+    "id": "exam-28",
+    "language": "İngilizce",
+    "level": "Alt Kur",
+    "groupLabel": "İngilizce Alt Kur (İHS 112–117)",
+    "category": "Ara Sınav",
+    "title": "Midterm Exam I (%5)",
+    "dateText": "Yazılı: 11 Kasım 2026 Çarşamba • Saat: 13:30 İHS 112-İHS 113-İHS 114-İHS 115-İHS 116-İHS 117 • Sözlü: 16-20 Kasım 2026 tarihleri arasında Speaking dersleri esnasında yapılacaktır.",
+    "sortDate": "2026-11-11",
+    "endDate": "2026-11-20",
+    "branches": "İHS 112–117"
+  },
+  {
+    "id": "exam-26",
+    "language": "İngilizce",
+    "level": "Alt Kur",
+    "groupLabel": "İngilizce Alt Kur (İHS 112–117)",
+    "category": "Proje / Ödev",
+    "title": "Online Assignment (%4)",
+    "dateText": "20 Kasım 2026 Cuma",
+    "sortDate": "2026-11-20",
+    "endDate": "2026-11-20",
+    "branches": "İHS 112–117"
+  },
+  {
+    "id": "exam-2",
+    "language": "Almanca",
+    "level": "Tüm Şubeler",
+    "groupLabel": "Almanca Hazırlık (AHS 101–103)",
+    "category": "Quiz",
+    "title": "Quiz II – Schreiben & Grammatik (%3)",
+    "dateText": "23 Kasım 2026 Pazartesi Saat: 09.30",
+    "sortDate": "2026-11-23",
+    "endDate": "2026-11-23",
+    "branches": "AHS 101–103"
+  },
+  {
+    "id": "exam-20",
+    "language": "Fransızca",
+    "level": "Üst Kur",
+    "groupLabel": "Fransızca Üst Kur (FHS 101)",
+    "category": "Ara Sınav",
+    "title": "Ara Sınav I (%8)",
+    "dateText": "Yazılı: 24 Kasım 2026 Salı • Saat: 10.30 FHS 101 • Sözlü: 25 Kasım 2026 Çarşamba • Saat: 09.00 FHS 101",
+    "sortDate": "2026-11-24",
+    "endDate": "2026-11-25",
+    "branches": "FHS 101"
+  },
+  {
+    "id": "exam-24",
+    "language": "İngilizce",
+    "level": "Alt Kur",
+    "groupLabel": "İngilizce Alt Kur (İHS 112–117)",
+    "category": "Quiz",
+    "title": "Quiz II– Writing (%3)",
+    "dateText": "26 Kasım 2026 Perşembe Saat: 11:30 İHS 113 – İHS 114 – İHS 115 – İHS 116 27 Kasım 2026 Cuma Saat: 11:30 İHS 112 - İHS 117",
+    "sortDate": "2026-11-26",
+    "endDate": "2026-11-27",
+    "branches": "İHS 112–117"
+  },
+  {
+    "id": "exam-10",
+    "language": "Fransızca",
+    "level": "Alt Kur",
+    "groupLabel": "Fransızca Alt Kur (FHS 102–103)",
+    "category": "Quiz",
+    "title": "Quiz II – Compréhension écrite & Vocabulaire (%3)",
+    "dateText": "27 Kasım 2026 Cuma Saat: 11.30 FHS 102 – FHS 103",
+    "sortDate": "2026-11-27",
+    "endDate": "2026-11-27",
+    "branches": "FHS 102–103"
+  },
+  {
+    "id": "exam-29",
+    "language": "İngilizce",
+    "level": "Alt Kur",
+    "groupLabel": "İngilizce Alt Kur (İHS 112–117)",
+    "category": "Ara Sınav",
+    "title": "Midterm Exam II (%5)",
+    "dateText": "Yazılı: 02 Aralık 2026 Çarşamba • Saat: 13:30 İHS 112-İHS 113-İHS 114-İHS 115-İHS 116-İHS 117 • Sözlü: 03 Aralık 2026 Perşembe • Saat: 09:00 İHS 112-İHS 113-İHS 114-İHS 115-İHS 116-İHS 117",
+    "sortDate": "2026-12-02",
+    "endDate": "2026-12-03",
+    "branches": "İHS 112–117"
+  },
+  {
+    "id": "exam-36",
+    "language": "İngilizce",
+    "level": "Üst Kur",
+    "groupLabel": "İngilizce Üst Kur (İHS 101–111)",
+    "category": "Ara Sınav",
+    "title": "Midterm Exam I (%7)",
+    "dateText": "Yazılı: 02 Aralık 2026 Çarşamba • Saat: 13:30 İHS 101 - İHS 102 - İHS 103 - İHS 104 - İHS 105 - İHS 106 - İHS 107 İHS 108 - İHS 109 – İHS 110 – İHS 111 • Sözlü: 07-11 Aralık 2026 tarihleri arasında Speaking dersleri esnasında yapılacaktır.",
+    "sortDate": "2026-12-02",
+    "endDate": "2026-12-11",
+    "branches": "İHS 101–111"
+  },
+  {
+    "id": "exam-6",
+    "language": "Almanca",
+    "level": "Tüm Şubeler",
+    "groupLabel": "Almanca Hazırlık (AHS 101–103)",
+    "category": "Ara Sınav",
+    "title": "Ara Sınav II (%6)",
+    "dateText": "Yazılı: 07 Aralık 2026 Pazartesi • Saat: 10.30 • Sözlü: 08 Aralık 2026 Salı • Saat: 09.30 (AHS 102 – AHS 103) Saat: 13.30 (AHS 101)",
+    "sortDate": "2026-12-07",
+    "endDate": "2026-12-08",
+    "branches": "AHS 101–103"
+  },
+  {
+    "id": "exam-14",
+    "language": "Fransızca",
+    "level": "Alt Kur",
+    "groupLabel": "Fransızca Alt Kur (FHS 102–103)",
+    "category": "Ara Sınav",
+    "title": "Ara Sınav II (%6)",
+    "dateText": "Yazılı: 08 Aralık 2026 Salı • Saat: 10.30 FHS 102 – FHS 103 • Sözlü: 14-18 Aralık tarihleri arasında ders içerisinde yapılacaktır. • FHS 102 – FHS 103",
+    "sortDate": "2026-12-08",
+    "endDate": "2026-12-18",
+    "branches": "FHS 102–103"
+  },
+  {
+    "id": "exam-18",
+    "language": "Fransızca",
+    "level": "Üst Kur",
+    "groupLabel": "Fransızca Üst Kur (FHS 101)",
+    "category": "Quiz",
+    "title": "Quiz II – Compréhension écrite & Vocabulaire (%5)",
+    "dateText": "18 Aralık 2026 Cuma Saat: 11.30 FHS 101",
+    "sortDate": "2026-12-18",
+    "endDate": "2026-12-18",
+    "branches": "FHS 101"
+  },
+  {
+    "id": "exam-34",
+    "language": "İngilizce",
+    "level": "Üst Kur",
+    "groupLabel": "İngilizce Üst Kur (İHS 101–111)",
+    "category": "Proje / Ödev",
+    "title": "Online Assignment (%5)",
+    "dateText": "18 Aralık 2026 Cuma",
+    "sortDate": "2026-12-18",
+    "endDate": "2026-12-18",
+    "branches": "İHS 101–111"
+  },
+  {
+    "id": "exam-3",
+    "language": "Almanca",
+    "level": "Tüm Şubeler",
+    "groupLabel": "Almanca Hazırlık (AHS 101–103)",
+    "category": "Quiz",
+    "title": "Quiz III – Leseverstehen & Wortschatz (%3)",
+    "dateText": "21 Aralık 2026 Pazartesi Saat: 09.30",
+    "sortDate": "2026-12-21",
+    "endDate": "2026-12-21",
+    "branches": "AHS 101–103"
+  },
+  {
+    "id": "exam-25",
+    "language": "İngilizce",
+    "level": "Alt Kur",
+    "groupLabel": "İngilizce Alt Kur (İHS 112–117)",
+    "category": "Quiz",
+    "title": "Quiz III – Listening&Reading (%3)",
+    "dateText": "23 Aralık 2026 Çarşamba Saat: 13:30 İHS 112-İHS 113-İHS 114-İHS 115-İHS 116-İHS 117",
+    "sortDate": "2026-12-23",
+    "endDate": "2026-12-23",
+    "branches": "İHS 112–117"
+  },
+  {
+    "id": "exam-33",
+    "language": "İngilizce",
+    "level": "Üst Kur",
+    "groupLabel": "İngilizce Üst Kur (İHS 101–111)",
+    "category": "Quiz",
+    "title": "Quiz II– Writing (%4)",
+    "dateText": "24 Aralık 2026 Perşembe Saat: 11:30 İHS 101 – İHS 102 – İHS 106 – İHS 108 25 Aralık 2026 Cuma Saat: 11:30 İHS 103 - İHS 104 – İHS 105 – İHS 107 – İHS 109 – İHS 110 – İHS 111",
+    "sortDate": "2026-12-24",
+    "endDate": "2026-12-25",
+    "branches": "İHS 101–111"
+  },
+  {
+    "id": "exam-11",
+    "language": "Fransızca",
+    "level": "Alt Kur",
+    "groupLabel": "Fransızca Alt Kur (FHS 102–103)",
+    "category": "Quiz",
+    "title": "Quiz III – Compréhension orale & Grammaire (%3)",
+    "dateText": "30 Aralık 2026 Çarşamba Saat: 11.30 FHS 102 – FHS 103",
+    "sortDate": "2026-12-30",
+    "endDate": "2026-12-30",
+    "branches": "FHS 102–103"
+  },
+  {
+    "id": "exam-30",
+    "language": "İngilizce",
+    "level": "Alt Kur",
+    "groupLabel": "İngilizce Alt Kur (İHS 112–117)",
+    "category": "Ara Sınav",
+    "title": "Midterm Exam III (%5)",
+    "dateText": "Yazılı: 13 Ocak 2027 Çarşamba Saat: 13:30 İHS 112-İHS 113-İHS 114-İHS 115-İHS 116-İHS 117 Sözlü: 04 Ocak 2027 – 08 Ocak 2027 tarihleri arasında Speaking dersleri esnasında yapılacaktır.",
+    "sortDate": "2027-01-04",
+    "endDate": "2027-01-13",
+    "branches": "İHS 112–117"
+  },
+  {
+    "id": "exam-15",
+    "language": "Fransızca",
+    "level": "Alt Kur",
+    "groupLabel": "Fransızca Alt Kur (FHS 102–103)",
+    "category": "Ara Sınav",
+    "title": "Ara Sınav III (%6)",
+    "dateText": "Yazılı: 05 Ocak 2027 Salı Saat: 10.30 FHS 102 – FHS 103 Sözlü: 06 Ocak 2027 Çarşamba FHS 103: Saat: 09.30 FHS 102: Saat:13.30",
+    "sortDate": "2027-01-05",
+    "endDate": "2027-01-06",
+    "branches": "FHS 102–103"
+  },
+  {
+    "id": "exam-21",
+    "language": "Fransızca",
+    "level": "Üst Kur",
+    "groupLabel": "Fransızca Üst Kur (FHS 101)",
+    "category": "Ara Sınav",
+    "title": "Ara Sınav II (%8)",
+    "dateText": "Yazılı: 05 Ocak 2027 Salı • Saat: 10.30 FHS 101 • Sözlü: 11-15 Ocak tarihleri arasında ders içerisinde yapılacaktır. • FHS 101",
+    "sortDate": "2027-01-05",
+    "endDate": "2027-01-15",
+    "branches": "FHS 101"
+  },
+  {
+    "id": "exam-7",
+    "language": "Almanca",
+    "level": "Tüm Şubeler",
+    "groupLabel": "Almanca Hazırlık (AHS 101–103)",
+    "category": "Ara Sınav",
+    "title": "Ara Sınav III (%6)",
+    "dateText": "Yazılı: 11 Ocak 2027 Pazartesi Saat: 10.30 Sözlü: 12 Ocak 2027 Salı Saat: 09.30 (AHS 102 – AHS 103) Saat: 13.30 (AHS 101)",
+    "sortDate": "2027-01-11",
+    "endDate": "2027-01-12",
+    "branches": "AHS 101–103"
+  },
+  {
+    "id": "exam-4",
+    "language": "Almanca",
+    "level": "Tüm Şubeler",
+    "groupLabel": "Almanca Hazırlık (AHS 101–103)",
+    "category": "Proje / Ödev",
+    "title": "Projekt - Leistungsbewertung im Unterricht (%3)",
+    "dateText": "11-15 Ocak 2027",
+    "sortDate": "2027-01-11",
+    "endDate": "2027-01-15",
+    "branches": "AHS 101–103"
+  },
+  {
+    "id": "exam-27",
+    "language": "İngilizce",
+    "level": "Alt Kur",
+    "groupLabel": "İngilizce Alt Kur (İHS 112–117)",
+    "category": "Proje / Ödev",
+    "title": "Project – In-Class Performance (%2)",
+    "dateText": "11-15 Ocak 2027",
+    "sortDate": "2027-01-11",
+    "endDate": "2027-01-15",
+    "branches": "İHS 112–117"
+  },
+  {
+    "id": "exam-35",
+    "language": "İngilizce",
+    "level": "Üst Kur",
+    "groupLabel": "İngilizce Üst Kur (İHS 101–111)",
+    "category": "Proje / Ödev",
+    "title": "Project – In-Class Performance (%3)",
+    "dateText": "11-15 Ocak 2027",
+    "sortDate": "2027-01-11",
+    "endDate": "2027-01-15",
+    "branches": "İHS 101–111"
+  },
+  {
+    "id": "exam-12",
+    "language": "Fransızca",
+    "level": "Alt Kur",
+    "groupLabel": "Fransızca Alt Kur (FHS 102–103)",
+    "category": "Proje / Ödev",
+    "title": "Proje: Conjugaison & Performance (%3)",
+    "dateText": "Fiil Çekimi: 12 Ocak 2027 Salı Saat: 11:30 FHS 102 – FHS 103",
+    "sortDate": "2027-01-12",
+    "endDate": "2027-01-12",
+    "branches": "FHS 102–103"
+  },
+  {
+    "id": "exam-19",
+    "language": "Fransızca",
+    "level": "Üst Kur",
+    "groupLabel": "Fransızca Üst Kur (FHS 101)",
+    "category": "Proje / Ödev",
+    "title": "Proje: Conjugaison & Performance (%4)",
+    "dateText": "Conjugaison: 12 Ocak 2027 Salı Saat: 11:30 FHS 101",
+    "sortDate": "2027-01-12",
+    "endDate": "2027-01-12",
+    "branches": "FHS 101"
+  },
+  {
+    "id": "exam-37",
+    "language": "İngilizce",
+    "level": "Üst Kur",
+    "groupLabel": "İngilizce Üst Kur (İHS 101–111)",
+    "category": "Ara Sınav",
+    "title": "Midterm Exam II (%7)",
+    "dateText": "Yazılı: 13 Ocak 2027 Çarşamba • Saat: 13:30 İHS 101 - İHS 102 - İHS 103 - İHS 104 - İHS 105 - İHS 106 - İHS 107 İHS 108 - İHS 109 – İHS 110 – İHS 111 • Sözlü: 14 Ocak 2027 Perşembe • Saat: 09:00 İHS 101 - İHS 102 - İHS 103 - İHS 104 – İHS 106 Sözlü: 15 Ocak 2027 Cuma Saat: 09:00 İHS 105 - İHS 107 - İHS 108 - İHS 109 – İHS 110 – İHS 111",
+    "sortDate": "2027-01-13",
+    "endDate": "2027-01-15",
+    "branches": "İHS 101–111"
+  },
+  {
+    "id": "exam-8",
+    "language": "Almanca",
+    "level": "Tüm Şubeler",
+    "groupLabel": "Almanca Hazırlık (AHS 101–103)",
+    "category": "YDYS",
+    "title": "YDYS",
+    "dateText": "Yazılı: 19 Ocak 2027 Salı Saat: 09.30 Sözlü: 19 Ocak 2027 Salı Saat: 13.30",
+    "sortDate": "2027-01-19",
+    "endDate": "2027-01-19",
+    "branches": "AHS 101–103"
+  },
+  {
+    "id": "exam-16",
+    "language": "Fransızca",
+    "level": "Alt Kur",
+    "groupLabel": "Fransızca Alt Kur (FHS 102–103)",
+    "category": "YDYS",
+    "title": "YDYS",
+    "dateText": "Yazılı: 19 Ocak 2027 Salı Saat: 09.30 Sözlü: 19 Ocak 2027 Salı Saat: 13.30",
+    "sortDate": "2027-01-19",
+    "endDate": "2027-01-19",
+    "branches": "FHS 102–103"
+  },
+  {
+    "id": "exam-22",
+    "language": "Fransızca",
+    "level": "Üst Kur",
+    "groupLabel": "Fransızca Üst Kur (FHS 101)",
+    "category": "YDYS",
+    "title": "YDYS",
+    "dateText": "Yazılı: 19 Ocak 2027 Salı Saat: 09.30 Sözlü: 19 Ocak 2027 Salı Saat: 13.30",
+    "sortDate": "2027-01-19",
+    "endDate": "2027-01-19",
+    "branches": "FHS 101"
+  },
+  {
+    "id": "exam-31",
+    "language": "İngilizce",
+    "level": "Alt Kur",
+    "groupLabel": "İngilizce Alt Kur (İHS 112–117)",
+    "category": "YDYS",
+    "title": "YDYS (Proficiency Exam)",
+    "dateText": "Yazılı: 19 Ocak 2027 Salı Saat: 09:30 Sözlü: 19 Ocak 2027 Salı Saat: 13:30",
+    "sortDate": "2027-01-19",
+    "endDate": "2027-01-19",
+    "branches": "İHS 112–117"
+  },
+  {
+    "id": "exam-38",
+    "language": "İngilizce",
+    "level": "Üst Kur",
+    "groupLabel": "İngilizce Üst Kur (İHS 101–111)",
+    "category": "YDYS",
+    "title": "YDYS (Proficiency Exam)",
+    "dateText": "Yazılı: 19 Ocak 2027 Salı Saat: 09:30 Sözlü: 19 Ocak 2027 Salı Saat: 13:30",
+    "sortDate": "2027-01-19",
+    "endDate": "2027-01-19",
+    "branches": "İHS 101–111"
+  }
+];

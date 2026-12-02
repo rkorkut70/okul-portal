@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getPortalCalendarEvents, PORTAL_CONFIG_EVENT } from '../../utils/portalConfig';
 import { UNIVERSITY_CALENDAR_SECTIONS } from '../../data/academicCalendarData';
+import { EXAM_SCHEDULE_ITEMS } from '../../data/examScheduleData';
 import type { CalendarEvent } from '../../types';
 import { 
   Calendar as CalendarIcon, 
@@ -18,7 +19,13 @@ import {
 const OFFICIAL_CALENDAR_URL = 'https://idari.adu.edu.tr/db/ogrenciisleri/tr/page-810';
 const STORAGE_KEY = 'adu_portal_user_calendar';
 
-export const AcademicCalendarView: React.FC = () => {
+interface AcademicCalendarViewProps {
+  defaultScope?: 'ydyo' | 'university' | 'exams';
+}
+
+export const AcademicCalendarView: React.FC<AcademicCalendarViewProps> = ({
+  defaultScope = 'ydyo',
+}) => {
   const [events, setEvents] = useState<CalendarEvent[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
@@ -43,9 +50,15 @@ export const AcademicCalendarView: React.FC = () => {
     return () => window.removeEventListener(PORTAL_CONFIG_EVENT, sync);
   }, []);
 
-  const [calendarScope, setCalendarScope] = useState<'ydyo' | 'university'>('ydyo');
+  const [calendarScope, setCalendarScope] = useState<'ydyo' | 'university' | 'exams'>(defaultScope);
   const [selectedUnivSection, setSelectedUnivSection] = useState<string>('all');
   const [univSearch, setUnivSearch] = useState<string>('');
+  const [selectedExamGroup, setSelectedExamGroup] = useState<string>('all');
+  const [examSearch, setExamSearch] = useState<string>('');
+
+  useEffect(() => {
+    setCalendarScope(defaultScope);
+  }, [defaultScope]);
   const [selectedTerm, setSelectedTerm] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [search, setSearch] = useState<string>('');
@@ -189,7 +202,18 @@ export const AcademicCalendarView: React.FC = () => {
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
-            Genel Takvim & Diğer Birimler ({UNIVERSITY_CALENDAR_SECTIONS.length})
+            Genel Takvim &amp; Diğer Birimler ({UNIVERSITY_CALENDAR_SECTIONS.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setCalendarScope('exams')}
+            className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
+              calendarScope === 'exams'
+                ? 'bg-[#0f2942] text-white shadow-xs'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            Hazırlık Sınav Takvimi ({EXAM_SCHEDULE_ITEMS.length})
           </button>
         </div>
       </div>
@@ -458,6 +482,87 @@ export const AcademicCalendarView: React.FC = () => {
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {/* Hazırlık Sınav Takvimi (İngilizce Alt/Üst, Fransızca Alt/Üst, Almanca) */}
+      {calendarScope === 'exams' && (
+        <div className="space-y-4">
+          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={examSearch}
+                onChange={(e) => setExamSearch(e.target.value)}
+                placeholder="Sınav adı, şube (İHS 101, FHS 102, AHS 101) veya tarih ara..."
+                className="w-full min-h-[42px] pl-10 pr-4 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSelectedExamGroup('all')}
+                className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  selectedExamGroup === 'all'
+                    ? 'bg-[#0f2942] text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Tümü ({EXAM_SCHEDULE_ITEMS.length})
+              </button>
+              {Array.from(new Set(EXAM_SCHEDULE_ITEMS.map((e) => e.groupLabel))).map((grp) => (
+                <button
+                  key={grp}
+                  type="button"
+                  onClick={() => setSelectedExamGroup(grp)}
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    selectedExamGroup === grp
+                      ? 'bg-teal-600 text-white font-bold'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {grp}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs divide-y divide-slate-100 overflow-hidden">
+            {EXAM_SCHEDULE_ITEMS.filter((ex) => {
+              const matchGrp = selectedExamGroup === 'all' || ex.groupLabel === selectedExamGroup;
+              const q = examSearch.trim().toLowerCase();
+              const matchQ =
+                !q ||
+                ex.title.toLowerCase().includes(q) ||
+                ex.dateText.toLowerCase().includes(q) ||
+                ex.groupLabel.toLowerCase().includes(q) ||
+                ex.branches.toLowerCase().includes(q);
+              return matchGrp && matchQ;
+            }).map((ex) => (
+              <div
+                key={ex.id}
+                className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-slate-50/70"
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-600 text-white">
+                      {ex.groupLabel}
+                    </span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200">
+                      {ex.category}
+                    </span>
+                  </div>
+                  <div className="text-xs sm:text-sm font-bold text-slate-900">{ex.title}</div>
+                  <div className="text-xs text-slate-600">{ex.dateText}</div>
+                </div>
+                <span className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 self-start sm:self-center shrink-0">
+                  {ex.sortDate}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       )}

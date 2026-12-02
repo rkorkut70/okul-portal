@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CPD_ACTIVITIES, CPD_DRIVE_DOCUMENTS } from '../../data/mockData';
 import { ACADEMIC_UNITS_DATA, UNIT_DUTIES } from '../../data/schoolData';
+import { EXAM_SCHEDULE_ITEMS } from '../../data/examScheduleData';
 import type { ActivityItem } from '../../types';
 import {
   getPortalAnnouncements,
@@ -40,6 +41,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onSelectActivity,
 }) => {
   const [selectedUnitCode, setSelectedUnitCode] = useState<string | null>(null);
+  const [upcomingTab, setUpcomingTab] = useState<'events' | 'exams'>('events');
+  const [examLangFilter, setExamLangFilter] = useState<'Tümü' | 'İngilizce' | 'Fransızca' | 'Almanca'>('Tümü');
   const [announcements, setAnnouncements] = useState(() => getPortalAnnouncements());
   const [units, setUnits] = useState(() => getPortalUnits());
   const [usefulLinks, setUsefulLinks] = useState(() => getPortalUsefulLinks());
@@ -68,6 +71,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     .filter((a) => a.status === 'upcoming')
     .slice()
     .sort((a, b) => (a.sortDate || '9999-99-99').localeCompare(b.sortDate || '9999-99-99'));
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const upcomingExams = EXAM_SCHEDULE_ITEMS.filter((ex) => ex.endDate >= todayIso).sort((a, b) =>
+    a.sortDate.localeCompare(b.sortDate)
+  );
+  const filteredUpcomingExams = upcomingExams.filter(
+    (ex) => examLangFilter === 'Tümü' || ex.language === examLangFilter
+  );
 
   const getProximityStyle = (sortDate?: string) => {
     if (!sortDate) {
@@ -289,103 +300,212 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
       </div>
 
-      {/* Yaklaşan Etkinlikler (CPD Planlanan + Admin Duyuruları) */}
+      {/* Yaklaşan Etkinlikler & Yaklaşan Sınavlar */}
       <div className="bg-white rounded-3xl p-4 sm:p-6 border-2 border-amber-300/90 shadow-md space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-sm shrink-0">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm sm:text-base font-black text-slate-900">
-                  Yaklaşan Etkinlikler
-                </h3>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                  {upcomingCpdActivities.length + upcomingAnnouncements.length} Etkinlik
-                </span>
+        <div className="flex flex-col gap-3 pb-3 border-b border-slate-100">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center shadow-sm shrink-0">
+                <Calendar className="w-5 h-5" />
               </div>
-              <p className="text-xs text-slate-500">
-                Tarih yaklaştıkça renk yoğunluğu artar (Acil: ≤7 gün • Yakın: 8–21 gün • Planlı: 22+ gün).
-              </p>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm sm:text-base font-black text-slate-900">
+                    {upcomingTab === 'events' ? 'Yaklaşan Etkinlikler' : 'Yaklaşan Sınavlar'}
+                  </h3>
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                    {upcomingTab === 'events'
+                      ? `${upcomingCpdActivities.length + upcomingAnnouncements.length} Etkinlik`
+                      : `${filteredUpcomingExams.length} Sınav`}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Tarih yaklaştıkça renk yoğunluğu artar (Acil: ≤7 gün • Yakın: 8–21 gün • Planlı: 22+ gün).
+                </p>
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (upcomingTab === 'events') {
+                  setActiveTab('cpd');
+                } else {
+                  setActiveTab('tools');
+                  setSelectedTool('exams');
+                }
+              }}
+              className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 hover:underline self-start sm:self-auto cursor-pointer min-h-[36px]"
+            >
+              <span>{upcomingTab === 'events' ? 'Tüm CPD Takvimi' : 'Tüm Sınav Takvimi'}</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('cpd')}
-            className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 hover:underline self-start sm:self-auto cursor-pointer min-h-[36px]"
-          >
-            <span>Tüm CPD Takvimi</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
+          {/* Sekmeler: Yaklaşan Etkinlikler | Yaklaşan Sınavlar */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex p-1 bg-slate-100 rounded-xl gap-1">
+              <button
+                type="button"
+                onClick={() => setUpcomingTab('events')}
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 ${
+                  upcomingTab === 'events'
+                    ? 'bg-[#0f2942] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Yaklaşan Etkinlikler ({upcomingCpdActivities.length + upcomingAnnouncements.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setUpcomingTab('exams')}
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer active:scale-95 ${
+                  upcomingTab === 'exams'
+                    ? 'bg-[#0f2942] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Yaklaşan Sınavlar ({upcomingExams.length})
+              </button>
+            </div>
+
+            {upcomingTab === 'exams' && (
+              <div className="flex flex-wrap items-center gap-1">
+                {(['Tümü', 'İngilizce', 'Fransızca', 'Almanca'] as const).map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => setExamLangFilter(lang)}
+                    className={`min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                      examLangFilter === lang
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
-        {upcomingCpdActivities.length === 0 && upcomingAnnouncements.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-500">
-            Şu an planlanmış yaklaşan etkinlik bulunmamaktadır.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {upcomingAnnouncements.map((ann) => (
-              <div
-                key={ann.id}
-                className="p-4 rounded-2xl border border-l-4 border-l-indigo-600 border-indigo-200/80 bg-indigo-50/50 space-y-2 flex flex-col justify-between shadow-2xs"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-600 text-white">
-                      Yönetim Duyurusu
-                    </span>
-                    {ann.eventDate && (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">
-                        {ann.eventDate}
-                      </span>
-                    )}
-                  </div>
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900">{ann.title}</h4>
-                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                    {ann.content}
-                  </p>
-                </div>
-              </div>
-            ))}
-
-            {upcomingCpdActivities.map((act) => {
-              const prox = getProximityStyle(act.sortDate);
-              return (
-                <button
-                  key={act.id}
-                  type="button"
-                  onClick={() => (onSelectActivity ? onSelectActivity(act.id) : setActiveTab('cpd'))}
-                  className={`text-left p-4 rounded-2xl border transition active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between ${prox.card}`}
+        {upcomingTab === 'events' && (
+          upcomingCpdActivities.length === 0 && upcomingAnnouncements.length === 0 ? (
+            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-500">
+              Şu an planlanmış yaklaşan etkinlik bulunmamaktadır.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {upcomingAnnouncements.map((ann) => (
+                <div
+                  key={ann.id}
+                  className="p-4 rounded-2xl border border-l-4 border-l-indigo-600 border-indigo-200/80 bg-indigo-50/50 space-y-2 flex flex-col justify-between shadow-2xs"
                 >
                   <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-600 text-white">
+                        Yönetim Duyurusu
+                      </span>
+                      {ann.eventDate && (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">
+                          {ann.eventDate}
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="text-xs sm:text-sm font-bold text-slate-900">{ann.title}</h4>
+                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                      {ann.content}
+                    </p>
+                  </div>
+                </div>
+              ))}
+
+              {upcomingCpdActivities.map((act) => {
+                const prox = getProximityStyle(act.sortDate);
+                return (
+                  <button
+                    key={act.id}
+                    type="button"
+                    onClick={() => (onSelectActivity ? onSelectActivity(act.id) : setActiveTab('cpd'))}
+                    className={`text-left p-4 rounded-2xl border transition active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between ${prox.card}`}
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${prox.badge}`}>
+                            {prox.label}
+                          </span>
+                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">
+                            {act.date}
+                          </span>
+                        </div>
+                      </div>
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2">
+                        {act.title}
+                      </h4>
+                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                        {act.summary}
+                      </p>
+                    </div>
+                    <div className="text-[11px] font-semibold text-slate-500 pt-1.5 border-t border-slate-200/60 flex items-center justify-between gap-2">
+                      <span className="truncate">{act.trainers || act.organizer}</span>
+                      <span className="text-blue-700 font-bold shrink-0">Detay →</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )
+        )}
+
+        {upcomingTab === 'exams' && (
+          filteredUpcomingExams.length === 0 ? (
+            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-500">
+              Seçili dil için yaklaşan sınav kaydı bulunmamaktadır.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {filteredUpcomingExams.slice(0, 8).map((exam) => {
+                const prox = getProximityStyle(exam.sortDate);
+                return (
+                  <button
+                    key={exam.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab('tools');
+                      setSelectedTool('exams');
+                    }}
+                    className={`text-left p-4 rounded-2xl border transition active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between ${prox.card}`}
+                  >
+                    <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${prox.badge}`}>
                           {prox.label}
                         </span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-teal-600 text-white">
+                          {exam.groupLabel}
+                        </span>
                         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-700 border border-slate-200">
-                          {act.date}
+                          {exam.category}
                         </span>
                       </div>
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900">
+                        {exam.title}
+                      </h4>
+                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                        {exam.dateText}
+                      </p>
                     </div>
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2">
-                      {act.title}
-                    </h4>
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                      {act.summary}
-                    </p>
-                  </div>
-                  <div className="text-[11px] font-semibold text-slate-500 pt-1.5 border-t border-slate-200/60 flex items-center justify-between gap-2">
-                    <span className="truncate">{act.trainers || act.organizer}</span>
-                    <span className="text-blue-700 font-bold shrink-0">Detay →</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                    <div className="text-[11px] font-semibold text-slate-500 pt-1.5 border-t border-slate-200/60 flex items-center justify-between gap-2">
+                      <span className="truncate">Şubeler: {exam.branches}</span>
+                      <span className="text-blue-700 font-bold shrink-0">Sınav Takvimi →</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )
         )}
       </div>
 

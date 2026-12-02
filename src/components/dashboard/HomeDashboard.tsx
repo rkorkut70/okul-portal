@@ -32,6 +32,7 @@ interface HomeDashboardProps {
   onOpenAuth: () => void;
   activities?: ActivityItem[];
   onSelectActivity?: (activityId: string) => void;
+  onOpenExamUnit?: () => void;
 }
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
@@ -39,6 +40,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   setSelectedTool,
   activities = CPD_ACTIVITIES,
   onSelectActivity,
+  onOpenExamUnit,
 }) => {
   const [selectedUnitCode, setSelectedUnitCode] = useState<string | null>(null);
   const [upcomingTab, setUpcomingTab] = useState<'events' | 'exams'>('events');
@@ -73,9 +75,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     .sort((a, b) => (a.sortDate || '9999-99-99').localeCompare(b.sortDate || '9999-99-99'));
 
   const todayIso = new Date().toISOString().slice(0, 10);
-  const upcomingExams = EXAM_SCHEDULE_ITEMS.filter((ex) => ex.endDate >= todayIso).sort((a, b) =>
-    a.sortDate.localeCompare(b.sortDate)
-  );
+  const upcomingExams = EXAM_SCHEDULE_ITEMS.filter((ex) => {
+    const today = new Date(`${todayIso}T00:00:00`);
+    const start = new Date(`${ex.sortDate}T00:00:00`);
+    const end = new Date(`${ex.endDate}T00:00:00`);
+    const diffDays = Math.ceil((start.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const isOngoing = start <= today && end >= today;
+    return isOngoing || (diffDays >= 0 && diffDays <= 10);
+  }).sort((a, b) => a.sortDate.localeCompare(b.sortDate));
   const filteredUpcomingExams = upcomingExams.filter(
     (ex) => examLangFilter === 'Tümü' || ex.language === examLangFilter
   );
@@ -330,6 +337,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               onClick={() => {
                 if (upcomingTab === 'events') {
                   setActiveTab('cpd');
+                } else if (onOpenExamUnit) {
+                  onOpenExamUnit();
                 } else {
                   setActiveTab('tools');
                   setSelectedTool('exams');
@@ -337,7 +346,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               }}
               className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:text-blue-900 hover:underline self-start sm:self-auto cursor-pointer min-h-[36px]"
             >
-              <span>{upcomingTab === 'events' ? 'Tüm CPD Takvimi' : 'Tüm Sınav Takvimi'}</span>
+              <span>{upcomingTab === 'events' ? 'Tüm CPD Takvimi' : 'Sınav Birimi Takvimi'}</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -462,19 +471,23 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         {upcomingTab === 'exams' && (
           filteredUpcomingExams.length === 0 ? (
             <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-xs text-slate-500">
-              Seçili dil için yaklaşan sınav kaydı bulunmamaktadır.
+              Önümüzdeki 10 gün içinde planlanmış sınav bulunmamaktadır.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {filteredUpcomingExams.slice(0, 8).map((exam) => {
+              {filteredUpcomingExams.map((exam) => {
                 const prox = getProximityStyle(exam.sortDate);
                 return (
                   <button
                     key={exam.id}
                     type="button"
                     onClick={() => {
-                      setActiveTab('tools');
-                      setSelectedTool('exams');
+                      if (onOpenExamUnit) {
+                        onOpenExamUnit();
+                      } else {
+                        setActiveTab('tools');
+                        setSelectedTool('exams');
+                      }
                     }}
                     className={`text-left p-4 rounded-2xl border transition active:scale-[0.99] cursor-pointer space-y-2 flex flex-col justify-between ${prox.card}`}
                   >

@@ -9,11 +9,14 @@ import {
   HardDrive,
   FileText,
   Info,
+  Calendar,
 } from 'lucide-react';
 import type { AcademicUnit } from '../../types';
 import { ACADEMIC_UNITS_DATA, UNIT_DUTIES } from '../../data/schoolData';
+import { UNIT_LOGOS } from '../../data/unitLogos';
 import { DriveDocumentBrowser } from '../cpd/DriveDocumentBrowser';
 import { UnitMembersSection } from './UnitMembersSection';
+import { UnitExamsSection } from './UnitExamsSection';
 
 interface UnitUnderConstructionPageProps {
   unit: AcademicUnit;
@@ -35,26 +38,38 @@ export const UnitUnderConstructionPage: React.FC<UnitUnderConstructionPageProps>
   onBackHome,
   onViewAdvisors,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'documents' | 'about' | 'members'>('documents');
+  const isExamUnit = unit.code === 'SB';
+  const [activeSubTab, setActiveSubTab] = useState<'exams' | 'documents' | 'about' | 'members'>(
+    isExamUnit ? 'exams' : 'documents'
+  );
 
   useEffect(() => {
-    setActiveSubTab('documents');
-  }, [unit.id]);
+    setActiveSubTab(unit.code === 'SB' ? 'exams' : 'documents');
+  }, [unit.id, unit.code]);
 
   const unitData = ACADEMIC_UNITS_DATA.find((u) => u.code === unit.code);
   const unitDuty = UNIT_DUTIES.find((d) => d.code === unit.code);
   const drivePath = UNIT_DRIVE_PATH_MAP[unit.code] || [];
   const managerDisplay = unitData?.head || unit.managerName;
+  const unitLogo = UNIT_LOGOS[unit.code];
 
   return (
     <div className="space-y-6">
-      {/* Birim Başlık Kartı + Tek Satır Sekme Çubuğu (CpdModule düzeniyle uyumlu) */}
+      {/* Birim Başlık Kartı + Tek Satır Sekme Çubuğu */}
       <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start space-x-3 sm:space-x-4">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#0f2942] to-indigo-900 flex items-center justify-center text-amber-400 shadow-lg flex-shrink-0">
-              <Construction className="w-6 h-6 sm:w-7 sm:h-7" />
-            </div>
+            {unitLogo ? (
+              <img
+                src={unitLogo}
+                alt={`${unit.name} Logosu`}
+                className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-contain bg-white p-1 shadow-md border border-slate-200 flex-shrink-0"
+              />
+            ) : (
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#0f2942] to-indigo-900 flex items-center justify-center text-amber-400 shadow-lg flex-shrink-0">
+                <Construction className="w-6 h-6 sm:w-7 sm:h-7" />
+              </div>
+            )}
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 tracking-wide uppercase">
@@ -104,6 +119,21 @@ export const UnitUnderConstructionPage: React.FC<UnitUnderConstructionPageProps>
 
         {/* Tek Satırlık Sekme Çubuğu */}
         <div className="flex items-center space-x-1.5 sm:space-x-2 border-t border-slate-100 mt-4 sm:mt-6 pt-3 sm:pt-4 overflow-x-auto no-scrollbar -mx-1 px-1 sm:mx-0">
+          {isExamUnit && (
+            <button
+              type="button"
+              onClick={() => setActiveSubTab('exams')}
+              className={`flex items-center space-x-2 px-3 sm:px-4 py-2 sm:py-2.5 min-h-[40px] rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer active:scale-95 ${
+                activeSubTab === 'exams'
+                  ? 'bg-blue-900 text-white shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Sınav Takvimi</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setActiveSubTab('documents')}
@@ -146,6 +176,8 @@ export const UnitUnderConstructionPage: React.FC<UnitUnderConstructionPageProps>
       </div>
 
       {/* Seçili Sekme İçeriği */}
+      {isExamUnit && activeSubTab === 'exams' && <UnitExamsSection />}
+
       {activeSubTab === 'documents' && (
         <DriveDocumentBrowser documents={[]} initialPath={drivePath} />
       )}

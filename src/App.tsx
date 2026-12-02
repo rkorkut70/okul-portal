@@ -10,7 +10,7 @@ import { LoginPage } from './components/auth/LoginPage';
 import { AdminPanel } from './components/admin/AdminPanel';
 import { UnitUnderConstructionPage } from './components/units/UnitUnderConstructionPage';
 import { addAuditLog } from './utils/auditLog';
-import { getPortalSettings, PORTAL_CONFIG_EVENT } from './utils/portalConfig';
+import { getPortalSettings, getPortalUnits, PORTAL_CONFIG_EVENT } from './utils/portalConfig';
 import { HomeDashboard } from './components/dashboard/HomeDashboard';
 import { CpdModule } from './components/cpd/CpdModule';
 import { DriveDocumentBrowser } from './components/cpd/DriveDocumentBrowser';
@@ -237,6 +237,13 @@ export const AppContent: React.FC = () => {
               onSelectActivity={(activityId) => {
                 setFocusedActivityId(activityId);
                 handleSetActiveTab('cpd');
+              }}
+              onOpenExamUnit={() => {
+                const sbUnit = getPortalUnits().find((u) => u.code === 'SB' || u.id === 'testing');
+                if (sbUnit) {
+                  setSelectedUnit(sbUnit);
+                  handleSetActiveTab('unit-preview');
+                }
               }}
             />
           )}

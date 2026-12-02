@@ -4,6 +4,7 @@ import { ActivityTimeline } from './ActivityTimeline';
 import { DriveDocumentBrowser } from './DriveDocumentBrowser';
 import { CpdAdminModal } from './CpdAdminModal';
 import { UnitMembersSection } from '../units/UnitMembersSection';
+import { UNIT_LOGOS } from '../../data/unitLogos';
 import { useAuth } from '../../context/AuthContext';
 import { 
   GraduationCap, 
@@ -58,9 +59,17 @@ export const CpdModule: React.FC<CpdModuleProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           
           <div className="flex items-start space-x-3 sm:space-x-4">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center text-white shadow-lg flex-shrink-0">
-              <GraduationCap className="w-6 h-6 sm:w-8 sm:h-8" />
-            </div>
+            {UNIT_LOGOS.CPD ? (
+              <img
+                src={UNIT_LOGOS.CPD}
+                alt="CPD Birimi Logosu"
+                className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-contain bg-white p-1 shadow-md border border-slate-200 flex-shrink-0"
+              />
+            ) : (
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center text-white shadow-lg flex-shrink-0">
+                <GraduationCap className="w-6 h-6 sm:w-8 sm:h-8" />
+              </div>
+            )}
             <div className="space-y-1">
               <div className="flex items-center space-x-2">
                 <span className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 tracking-wide uppercase">

@@ -27,7 +27,7 @@ export const ACADEMIC_UNITS: AcademicUnit[] = [
     code: 'SB',
     description: 'YDYS yeterlik, ara sınav, mazeret ve muafiyet sınavlarının hazırlanması, sınav takvimi ve ölçme-değerlendirme yönetimi.',
     icon: 'ShieldCheck',
-    status: 'planning',
+    status: 'active',
     managerName: 'Öğr. Gör. Göksel TURAN',
     managerEmail: 'goksel.turan@adu.edu.tr',
     documentCount: 0,

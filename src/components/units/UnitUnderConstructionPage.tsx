@@ -10,6 +10,7 @@ import {
   FileText,
   Info,
   Calendar,
+  UserCheck,
 } from 'lucide-react';
 import type { AcademicUnit } from '../../types';
 import { ACADEMIC_UNITS_DATA, UNIT_DUTIES } from '../../data/schoolData';
@@ -39,6 +40,7 @@ export const UnitUnderConstructionPage: React.FC<UnitUnderConstructionPageProps>
   onViewAdvisors,
 }) => {
   const isExamUnit = unit.code === 'SB';
+  const isUnitActive = unit.status === 'active' || isExamUnit;
   const [activeSubTab, setActiveSubTab] = useState<'exams' | 'documents' | 'about' | 'members'>(
     isExamUnit ? 'exams' : 'documents'
   );
@@ -65,6 +67,10 @@ export const UnitUnderConstructionPage: React.FC<UnitUnderConstructionPageProps>
                 alt={`${unit.name} Logosu`}
                 className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-contain bg-white p-1 shadow-md border border-slate-200 flex-shrink-0"
               />
+            ) : isUnitActive ? (
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-blue-700 to-indigo-900 flex items-center justify-center text-white shadow-lg flex-shrink-0">
+                <Calendar className="w-6 h-6 sm:w-7 sm:h-7" />
+              </div>
             ) : (
               <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#0f2942] to-indigo-900 flex items-center justify-center text-amber-400 shadow-lg flex-shrink-0">
                 <Construction className="w-6 h-6 sm:w-7 sm:h-7" />
@@ -75,10 +81,17 @@ export const UnitUnderConstructionPage: React.FC<UnitUnderConstructionPageProps>
                 <span className="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 tracking-wide uppercase">
                   {unit.code}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                  <Clock className="w-3 h-3" />
-                  <span>Yapım Aşamasında</span>
-                </span>
+                {isUnitActive ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                    <UserCheck className="w-3 h-3" />
+                    <span>Aktif Modül</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                    <Clock className="w-3 h-3" />
+                    <span>Yapım Aşamasında</span>
+                  </span>
+                )}
               </div>
               <h1 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
                 {unit.name}

@@ -40,7 +40,7 @@ const DOC_CATEGORIES = [
   'Diğer',
 ];
 
-const MAX_LOCAL_FILE_BYTES = 2.5 * 1024 * 1024; // 2.5 MB localStorage güvenli sınırı
+const MAX_LOCAL_FILE_BYTES = 700 * 1024; // 700 KB (Firestore 1 MB belge sınırı için güvenli)
 
 const formatSizeLabel = (bytes: number): string => {
   if (bytes < 1024) return `${bytes} B`;
@@ -152,7 +152,7 @@ export const UnitManagerPanel: React.FC<UnitManagerPanelProps> = ({
     if (file.size > MAX_LOCAL_FILE_BYTES) {
       setFeedback({
         type: 'error',
-        text: 'Seçilen dosya 2.5 MB sınırını aşıyor. Büyük dosyalar için Drive / harici bağlantı URL’si girebilirsiniz.',
+        text: 'Seçilen dosya 700 KB sınırını aşıyor. Büyük dosyalar için Drive / harici bağlantı URL’si girebilirsiniz.',
       });
       setSelectedFile(null);
       setSelectedFileDataUrl('');
@@ -680,7 +680,7 @@ export const UnitManagerPanel: React.FC<UnitManagerPanelProps> = ({
 
             <div className="space-y-1">
               <label className="text-xs font-bold text-slate-700">
-                Dosya Seç (PDF, DOCX, XLSX, Görsel — Maks. 2.5 MB)
+                Dosya Seç (PDF, DOCX, XLSX, Görsel — Maks. 700 KB)
               </label>
               <input
                 type="file"

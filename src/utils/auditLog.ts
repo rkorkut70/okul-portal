@@ -1,4 +1,5 @@
 import type { AuditActionType, AuditLogEntry, RegisteredUserRecord, User, UserRole } from '../types';
+import { syncAuditLogToFirestore, syncUserToFirestore } from './firestoreSync';
 
 const USERS_REGISTRY_KEY = 'adu_portal_users_registry_v1';
 const AUDIT_LOGS_KEY = 'adu_portal_audit_logs_v1';
@@ -51,6 +52,10 @@ export function upsertRegisteredUser(
   }
 
   localStorage.setItem(USERS_REGISTRY_KEY, JSON.stringify(users));
+  const savedRecord = users.find((u) => u.email.toLowerCase() === cleanEmail);
+  if (savedRecord) {
+    syncUserToFirestore(savedRecord);
+  }
 }
 
 export function getStoredUserRole(email: string): UserRole | null {
@@ -71,6 +76,8 @@ export function updateRegisteredUserRole(email: string, role: UserRole): Registe
     u.email.toLowerCase() === cleanEmail ? { ...u, role } : u
   );
   localStorage.setItem(USERS_REGISTRY_KEY, JSON.stringify(updated));
+  const changed = updated.find((u) => u.email.toLowerCase() === cleanEmail);
+  if (changed) syncUserToFirestore(changed);
   return updated;
 }
 
@@ -84,6 +91,8 @@ export function updateRegisteredUserStatus(
     u.email.toLowerCase() === cleanEmail ? { ...u, status } : u
   );
   localStorage.setItem(USERS_REGISTRY_KEY, JSON.stringify(updated));
+  const changed = updated.find((u) => u.email.toLowerCase() === cleanEmail);
+  if (changed) syncUserToFirestore(changed);
   return updated;
 }
 
@@ -97,6 +106,8 @@ export function updateRegisteredUserManagedUnit(
     u.email.toLowerCase() === cleanEmail ? { ...u, managedUnitId } : u
   );
   localStorage.setItem(USERS_REGISTRY_KEY, JSON.stringify(updated));
+  const changed = updated.find((u) => u.email.toLowerCase() === cleanEmail);
+  if (changed) syncUserToFirestore(changed);
   return updated;
 }
 
@@ -127,6 +138,7 @@ export function addAuditLog(params: {
   };
   const next = [entry, ...logs].slice(0, MAX_AUDIT_LOGS);
   localStorage.setItem(AUDIT_LOGS_KEY, JSON.stringify(next));
+  syncAuditLogToFirestore(entry);
   return entry;
 }
 

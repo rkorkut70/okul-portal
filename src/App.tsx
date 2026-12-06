@@ -12,6 +12,7 @@ import { UnitUnderConstructionPage } from './components/units/UnitUnderConstruct
 import { UnitManagerPanel } from './components/units/UnitManagerPanel';
 import { addAuditLog } from './utils/auditLog';
 import { getPortalSettings, getPortalUnits, PORTAL_CONFIG_EVENT } from './utils/portalConfig';
+import { startFirestoreSync } from './utils/firestoreSync';
 import { HomeDashboard } from './components/dashboard/HomeDashboard';
 import { CpdModule } from './components/cpd/CpdModule';
 import { DriveDocumentBrowser } from './components/cpd/DriveDocumentBrowser';
@@ -50,7 +51,11 @@ export const AppContent: React.FC = () => {
   useEffect(() => {
     const syncSettings = () => setPortalSettings(getPortalSettings());
     window.addEventListener(PORTAL_CONFIG_EVENT, syncSettings);
-    return () => window.removeEventListener(PORTAL_CONFIG_EVENT, syncSettings);
+    const stopFirestore = startFirestoreSync();
+    return () => {
+      window.removeEventListener(PORTAL_CONFIG_EVENT, syncSettings);
+      stopFirestore();
+    };
   }, []);
 
   useEffect(() => {

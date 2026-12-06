@@ -1,0 +1,267 @@
+rules_version = '2';
+
+// ============================================================================
+// Assumed Data Model — ADU YDYO Portal (projectId: adu-ydyo-portal)
+// ============================================================================
+//
+// NOTE ON AUTHENTICATION MODEL:
+// This prototype ruleset intentionally does NOT require `request.auth != null`
+// on the three allowlisted collections below because the web app currently
+// authenticates `@adu.edu.tr` staff through its own institutional login flow
+// rather than Firebase Authentication. All other paths are denied by default,
+// and strict schema, type, domain, enum, immutability, and size-limit checks
+// are enforced on every write.
+//
+// Collection: portal_users
+// Document ID: {email} (lowercased @adu.edu.tr staff email, max 120 chars)
+// Fields:
+//   - email: string (required, immutable, must match {email} & @adu.edu.tr)
+//   - name: string (required, 1..120 chars)
+//   - title: string (required, 1..120 chars)
+//   - department: string (required, 1..150 chars)
+//   - role: string (required, 'instructor' | 'cpd_manager' | 'admin')
+//   - managedUnitId: string | null (optional, 0..60 chars)
+//   - status: string | null (optional, 'active' | 'suspended')
+//   - registeredAt: string (required, immutable, ISO 8601 date string, <= 40 chars)
+//   - lastLoginAt: string (required, ISO 8601 date string, <= 40 chars)
+//   - loginCount: int (required, >= 0, <= 1000000, non-decreasing on update)
+//
+// Collection: audit_logs (append-only; updates and deletes denied)
+// Document ID: {logId} (1..100 chars)
+// Fields:
+//   - id: string (required, must match {logId}, 1..100 chars)
+//   - timestamp: string (required, ISO 8601 date string, <= 40 chars)
+//   - userEmail: string (required, @adu.edu.tr email, <= 120 chars)
+//   - userName: string (required, 1..120 chars)
+//   - userRole: string (required, 'instructor' | 'cpd_manager' | 'admin')
+//   - action: string (required, allowlisted AuditActionType)
+//   - description: string (required, 1..500 chars)
+//   - details: string | null (optional, 0..2000 chars)
+//
+// Collection: portal_config
+// Document ID: {docId} in ['announcements', 'settings', 'units', 'useful_links',
+//                          'calendar_events', 'unit_documents']
+// Fields:
+//   - items: list (required for non-settings docs, max 500 items)
+//   - value: map (required for 'settings', keys: maintenanceEnabled bool,
+//                 maintenanceMessage string <= 1000 chars)
+//   - updatedAt: string (required, ISO 8601 date string, <= 40 chars)
+//
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================================================
+    // Default Deny
+    // ========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ========================================================================
+    // Helper Functions
+    // ========================================================================
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringLength(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+             request.resource.data[field] == null ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field].size() >= minLen &&
+              request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidAduEmail(email) {
+      return email is string &&
+             email.size() >= 12 &&
+             email.size() <= 120 &&
+             email.matches("^[a-zA-Z0-9._%+-]+@adu\\.edu\\.tr$");
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+             dateStr.size() >= 19 &&
+             dateStr.size() <= 40 &&
+             dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidRole(role) {
+      return role is string && role in ['instructor', 'cpd_manager', 'admin'];
+    }
+
+    function isValidAuditAction(action) {
+      return action is string && action in [
+        'login',
+        'register',
+        'logout',
+        'role_change',
+        'user_status_change',
+        'password_reset',
+        'cpd_activity_add',
+        'cpd_activity_edit',
+        'cpd_activity_delete',
+        'announcement_change',
+        'unit_change',
+        'content_change',
+        'system_backup',
+        'navigation'
+      ];
+    }
+
+    function isAllowedConfigDoc(docId) {
+      return docId in [
+        'announcements',
+        'settings',
+        'units',
+        'useful_links',
+        'calendar_events',
+        'unit_documents'
+      ];
+    }
+
+    // ========================================================================
+    // Domain Validators
+    // ========================================================================
+
+    function isValidPortalUser(emailDocId, data) {
+      return hasOnlyAllowedFields([
+               'email',
+               'name',
+               'title',
+               'department',
+               'role',
+               'managedUnitId',
+               'status',
+               'registeredAt',
+               'lastLoginAt',
+               'loginCount'
+             ]) &&
+             hasRequiredFields([
+               'email',
+               'name',
+               'title',
+               'department',
+               'role',
+               'registeredAt',
+               'lastLoginAt',
+               'loginCount'
+             ]) &&
+             isValidAduEmail(emailDocId) &&
+             isValidAduEmail(data.email) &&
+             data.email == emailDocId &&
+             validStringLength(data.name, 1, 120) &&
+             validStringLength(data.title, 1, 120) &&
+             validStringLength(data.department, 1, 150) &&
+             isValidRole(data.role) &&
+             isValidOptionalString('managedUnitId', 0, 60) &&
+             (!('status' in data) ||
+              data.status == null ||
+              (data.status is string && data.status in ['active', 'suspended'])) &&
+             isValidDateString(data.registeredAt) &&
+             isValidDateString(data.lastLoginAt) &&
+             data.loginCount is int &&
+             data.loginCount >= 0 &&
+             data.loginCount <= 1000000;
+    }
+
+    function isValidAuditLog(logId, data) {
+      return hasOnlyAllowedFields([
+               'id',
+               'timestamp',
+               'userEmail',
+               'userName',
+               'userRole',
+               'action',
+               'description',
+               'details'
+             ]) &&
+             hasRequiredFields([
+               'id',
+               'timestamp',
+               'userEmail',
+               'userName',
+               'userRole',
+               'action',
+               'description'
+             ]) &&
+             validStringLength(logId, 1, 100) &&
+             validStringLength(data.id, 1, 100) &&
+             data.id == logId &&
+             isValidDateString(data.timestamp) &&
+             isValidAduEmail(data.userEmail) &&
+             validStringLength(data.userName, 1, 120) &&
+             isValidRole(data.userRole) &&
+             isValidAuditAction(data.action) &&
+             validStringLength(data.description, 1, 500) &&
+             isValidOptionalString('details', 0, 2000);
+    }
+
+    function isValidPortalSettingsValue(val) {
+      return val is map &&
+             val.keys().hasOnly(['maintenanceEnabled', 'maintenanceMessage']) &&
+             val.keys().hasAll(['maintenanceEnabled', 'maintenanceMessage']) &&
+             val.maintenanceEnabled is bool &&
+             validStringLength(val.maintenanceMessage, 0, 1000);
+    }
+
+    function isValidPortalConfig(docId, data) {
+      return isAllowedConfigDoc(docId) &&
+             isValidDateString(data.updatedAt) &&
+             (
+               (docId == 'settings' &&
+                hasOnlyAllowedFields(['value', 'updatedAt']) &&
+                hasRequiredFields(['value', 'updatedAt']) &&
+                isValidPortalSettingsValue(data.value)) ||
+               (docId != 'settings' &&
+                hasOnlyAllowedFields(['items', 'updatedAt']) &&
+                hasRequiredFields(['items', 'updatedAt']) &&
+                data.items is list &&
+                data.items.size() <= 500)
+             );
+    }
+
+    // ========================================================================
+    // Collection Rules
+    // ========================================================================
+
+    // 1. Registered staff records
+    match /portal_users/{email} {
+      allow read: if isValidAduEmail(email);
+      allow create: if isValidPortalUser(email, request.resource.data);
+      allow update: if isValidPortalUser(email, request.resource.data) &&
+                       areImmutableFieldsUnchanged(['email', 'registeredAt']) &&
+                       request.resource.data.loginCount >= resource.data.loginCount;
+      allow delete: if false;
+    }
+
+    // 2. Append-only audit logs
+    match /audit_logs/{logId} {
+      allow read: if true;
+      allow create: if isValidAuditLog(logId, request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // 3. Shared portal configuration
+    match /portal_config/{docId} {
+      allow read: if isAllowedConfigDoc(docId);
+      allow create, update: if isValidPortalConfig(docId, request.resource.data);
+      allow delete: if false;
+    }
+  }
+}

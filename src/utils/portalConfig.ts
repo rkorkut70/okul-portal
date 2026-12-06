@@ -1,5 +1,6 @@
 import { ACADEMIC_UNITS, ACADEMIC_CALENDAR_EVENTS } from '../data/mockData';
 import { USEFUL_LINKS, ACADEMIC_UNITS_DATA } from '../data/schoolData';
+import { syncConfigDocToFirestore } from './firestoreSync';
 import type {
   AcademicUnit,
   CalendarEvent,
@@ -42,6 +43,7 @@ export function getPortalAnnouncements(): PortalAnnouncement[] {
 
 export function savePortalAnnouncements(list: PortalAnnouncement[]): void {
   localStorage.setItem(ANNOUNCEMENTS_KEY, JSON.stringify(list));
+  syncConfigDocToFirestore('announcements', list);
   emitConfigUpdate();
 }
 
@@ -57,6 +59,7 @@ export function getPortalSettings(): PortalSettings {
 
 export function savePortalSettings(settings: PortalSettings): void {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  syncConfigDocToFirestore('settings', settings);
   emitConfigUpdate();
 }
 
@@ -73,6 +76,7 @@ export function getPortalUnits(): AcademicUnit[] {
 
 export function savePortalUnits(units: AcademicUnit[]): void {
   localStorage.setItem(UNITS_KEY, JSON.stringify(units));
+  syncConfigDocToFirestore('units', units);
   emitConfigUpdate();
 }
 
@@ -89,6 +93,7 @@ export function getPortalUsefulLinks(): UsefulLinkItem[] {
 
 export function savePortalUsefulLinks(links: UsefulLinkItem[]): void {
   localStorage.setItem(LINKS_KEY, JSON.stringify(links));
+  syncConfigDocToFirestore('useful_links', links);
   emitConfigUpdate();
 }
 
@@ -105,6 +110,7 @@ export function getPortalCalendarEvents(): CalendarEvent[] {
 
 export function savePortalCalendarEvents(events: CalendarEvent[]): void {
   localStorage.setItem(CALENDAR_KEY, JSON.stringify(events));
+  syncConfigDocToFirestore('calendar_events', events);
   emitConfigUpdate();
 }
 
@@ -123,6 +129,7 @@ export function getPortalUnitDocuments(unitId?: string): UnitDocument[] {
 
 export function savePortalUnitDocuments(docs: UnitDocument[]): void {
   localStorage.setItem(UNIT_DOCS_KEY, JSON.stringify(docs));
+  syncConfigDocToFirestore('unit_documents', docs);
   emitConfigUpdate();
 }
 

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ShieldAlert,
   Users,
@@ -26,6 +26,8 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { useAuth, resetUserCredential } from '../../context/AuthContext';
+import { AUDIT_LOG_EVENT } from '../../utils/firestoreSync';
+import { PORTAL_CONFIG_EVENT } from '../../utils/portalConfig';
 import {
   getRegisteredUsers,
   getAuditLogs,
@@ -172,6 +174,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [actionFilter, setActionFilter] = useState<'all' | AuditActionType>('all');
   const [refreshTick, setRefreshTick] = useState(0);
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const bump = () => setRefreshTick((t) => t + 1);
+    window.addEventListener(AUDIT_LOG_EVENT, bump);
+    window.addEventListener(PORTAL_CONFIG_EVENT, bump);
+    return () => {
+      window.removeEventListener(AUDIT_LOG_EVENT, bump);
+      window.removeEventListener(PORTAL_CONFIG_EVENT, bump);
+    };
+  }, []);
 
   const users = useMemo<RegisteredUserRecord[]>(() => {
     void refreshTick;

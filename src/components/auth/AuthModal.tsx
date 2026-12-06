@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, findStaffByEmail } from '../../context/AuthContext';
+import { getPortalUnits } from '../../utils/portalConfig';
 import { 
   X, 
   Mail, 
@@ -151,7 +152,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                   {user.role === 'admin'
                     ? 'Sistem Yöneticisi (Admin)'
                     : user.role === 'cpd_manager'
-                    ? 'CPD Birim Sorumlusu'
+                    ? (() => {
+                        const effectiveUnitId =
+                          user.managedUnitId || findStaffByEmail(user.email)?.managedUnitId;
+                        const unit = getPortalUnits().find((u) => u.id === effectiveUnitId);
+                        return unit ? `${unit.shortName} Sorumlusu` : 'Birim Sorumlusu';
+                      })()
                     : 'Öğretim Elemanı'}
                 </div>
               </div>

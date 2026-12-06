@@ -130,7 +130,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const saved = localStorage.getItem(USER_STORAGE_KEY);
     if (saved) {
       try {
-        return JSON.parse(saved) as User;
+        const parsed = JSON.parse(saved) as User;
+        if (parsed?.email && !parsed.managedUnitId) {
+          const staff = findStaffByEmail(parsed.email);
+          if (staff?.managedUnitId) {
+            return { ...parsed, managedUnitId: staff.managedUnitId };
+          }
+        }
+        return parsed;
       } catch {
         return null;
       }

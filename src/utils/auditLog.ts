@@ -32,6 +32,7 @@ export function upsertRegisteredUser(
       title: user.title || existing.title,
       department: user.department || existing.department,
       role: existing.role || user.role,
+      managedUnitId: existing.managedUnitId || user.managedUnitId,
       lastLoginAt: options?.isLogin ? now : existing.lastLoginAt,
       loginCount: options?.isLogin ? existing.loginCount + 1 : existing.loginCount,
     };
@@ -42,6 +43,7 @@ export function upsertRegisteredUser(
       title: user.title,
       department: user.department,
       role: user.role,
+      managedUnitId: user.managedUnitId,
       registeredAt: now,
       lastLoginAt: now,
       loginCount: options?.isLogin || options?.isRegister ? 1 : 0,

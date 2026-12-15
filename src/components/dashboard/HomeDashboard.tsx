@@ -77,25 +77,34 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const guncelBilgilendirmeler = activeAnnouncements.filter(
     (a) => a.placement === 'guncel_bilgilendirme'
   );
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayStart = new Date(`${todayIso}T00:00:00`);
+  const getDayDiff = (dateStr: string) => {
+    const target = new Date(`${dateStr}T00:00:00`);
+    return Math.ceil((target.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24));
+  };
+
   const upcomingCpdActivities = activities
-    .filter((a) => a.status === 'upcoming')
+    .filter((a) => {
+      if (a.status !== 'upcoming') return false;
+      if (!a.sortDate) return true;
+      return getDayDiff(a.sortDate) >= -7;
+    })
     .slice()
     .sort((a, b) => (a.sortDate || '9999-99-99').localeCompare(b.sortDate || '9999-99-99'));
 
-  const todayIso = new Date().toISOString().slice(0, 10);
   const upcomingExams = EXAM_SCHEDULE_ITEMS.filter((ex) => {
-    const today = new Date(`${todayIso}T00:00:00`);
-    const start = new Date(`${ex.sortDate}T00:00:00`);
-    const end = new Date(`${ex.endDate}T00:00:00`);
-    const diffDays = Math.ceil((start.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-    const isOngoing = start <= today && end >= today;
-    return isOngoing || (diffDays >= 0 && diffDays <= 10);
+    const startDiff = getDayDiff(ex.sortDate);
+    const endDiff = getDayDiff(ex.endDate);
+    const isOngoing = startDiff <= 0 && endDiff >= 0;
+    const isRecentlyCompleted = endDiff >= -7 && endDiff < 0;
+    return isOngoing || isRecentlyCompleted || (startDiff >= 0 && startDiff <= 10);
   }).sort((a, b) => a.sortDate.localeCompare(b.sortDate));
   const filteredUpcomingExams = upcomingExams.filter(
     (ex) => examLangFilter === 'Tümü' || ex.language === examLangFilter
   );
 
-  const getProximityStyle = (sortDate?: string) => {
+  const getProximityStyle = (sortDate?: string, endDate?: string) => {
     if (!sortDate) {
       return {
         card: 'border-l-4 border-l-blue-500 border-blue-200 bg-blue-50/50 hover:border-blue-400',
@@ -103,16 +112,21 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         label: 'Planlandı',
       };
     }
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const target = new Date(`${sortDate}T00:00:00`);
-    const diffDays = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const diffDays = getDayDiff(sortDate);
+    const endDiffDays = endDate ? getDayDiff(endDate) : diffDays;
 
+    if (endDiffDays < 0) {
+      return {
+        card: 'border-l-4 border-l-emerald-500 border-emerald-200/80 bg-emerald-50/40 hover:border-emerald-300',
+        badge: 'bg-emerald-100 text-emerald-800 border border-emerald-200',
+        label: 'Tamamlandı',
+      };
+    }
     if (diffDays <= 0) {
       return {
         card: 'border-l-4 border-l-rose-600 border-rose-300 bg-rose-50/90 hover:border-rose-500 shadow-sm',
         badge: 'bg-rose-600 text-white animate-pulse',
-        label: diffDays === 0 ? 'Bugün!' : 'Tarihi Geçti',
+        label: diffDays === 0 ? 'Bugün!' : 'Devam Ediyor',
       };
     }
     if (diffDays <= 7) {
@@ -505,7 +519,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {filteredUpcomingExams.map((exam) => {
-                const prox = getProximityStyle(exam.sortDate);
+                const prox = getProximityStyle(exam.sortDate, exam.endDate);
                 return (
                   <button
                     key={exam.id}

@@ -80,7 +80,12 @@ const BRANCH_OPTIONS = [
   'YDYS / Muafiyet',
 ];
 
-const MAX_AUDIO_BYTES = 25 * 1024 * 1024; // 25 MB (Google Apps Script POST limiti dahilinde)
+const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024; // 50 MB
+
+function isAllowedArchiveFile(file: File): boolean {
+  const name = file.name.toLowerCase();
+  return name.endsWith('.zip') || name.endsWith('.rar');
+}
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -180,12 +185,22 @@ export const SpeakingAudioUploadView: React.FC = () => {
       setSelectedFile(null);
       return;
     }
-    if (file.size > MAX_AUDIO_BYTES) {
+    if (!isAllowedArchiveFile(file)) {
       setFeedback({
         type: 'error',
-        text: 'Seçilen ses dosyası 25 MB sınırını aşıyor. Daha büyük dosyaları doğrudan Drive klasörüne yükleyip bağlantısını yapıştırabilirsiniz.',
+        text: 'Yalnızca .zip veya .rar arşiv dosyaları yüklenebilir. Tek tek ses dosyası yüklenemez; lütfen ses kayıtlarını ve sınav tutanağını tek bir arşivde toplayın.',
       });
       setSelectedFile(null);
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_ARCHIVE_BYTES) {
+      setFeedback({
+        type: 'error',
+        text: 'Seçilen arşiv dosyası 50 MB sınırını aşıyor. Daha büyük dosyaları doğrudan Drive klasörüne yükleyip bağlantısını yapıştırabilirsiniz.',
+      });
+      setSelectedFile(null);
+      e.target.value = '';
       return;
     }
     setSelectedFile(file);
@@ -482,7 +497,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
             <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
               <Upload className="w-4 h-4 text-rose-600" />
-              <span>Yeni Ses Dosyası Yükle</span>
+              <span>Yeni Sınav Arşivi Yükle (.zip / .rar)</span>
             </h3>
             <a
               href={currentExamMeta.folderUrl}
@@ -586,11 +601,19 @@ export const SpeakingAudioUploadView: React.FC = () => {
             />
           </div>
 
+          {/* Sınav Tutanağı Zorunluluk Uyarısı */}
+          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <div className="leading-relaxed">
+              <strong>Önemli Uyarı:</strong> Yalnızca <strong>.zip</strong> veya <strong>.rar</strong> arşiv dosyası yüklenebilir (tek tek ses dosyası yüklenemez). Yükleyeceğiniz arşiv dosyasının içine konuşma sınavı ses kayıtlarıyla birlikte <strong>Sınav Tutanağını</strong> da mutlaka ekleyiniz.
+            </div>
+          </div>
+
           <div className="space-y-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-            <label className="text-xs font-bold text-slate-800 flex items-center justify-between">
-              <span>Ses Dosyası Seç (MP3, WAV, M4A — Maks. 25 MB)</span>
+            <label className="text-xs font-bold text-slate-800 flex items-center justify-between gap-2">
+              <span>Arşiv Dosyası Seç (.zip / .rar — Maks. 50 MB)</span>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+                className={`text-[10px] px-2 py-0.5 rounded font-bold shrink-0 ${
                   scriptUrl
                     ? 'bg-emerald-100 text-emerald-800'
                     : 'bg-amber-100 text-amber-900'
@@ -601,7 +624,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
             </label>
             <input
               type="file"
-              accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.webm,.mp4"
+              accept=".zip,.rar,application/zip,application/x-zip-compressed,application/x-rar-compressed,application/vnd.rar"
               onChange={handleFilePick}
               className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-rose-50 file:text-rose-800 hover:file:bg-rose-100 cursor-pointer"
             />
@@ -773,7 +796,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
                     </div>
                   </div>
 
-                  {rec.driveStreamUrl && (
+                  {rec.driveStreamUrl && /\.(mp3|wav|m4a|ogg|aac|webm)$/i.test(rec.fileName) && (
                     <audio
                       controls
                       preload="none"

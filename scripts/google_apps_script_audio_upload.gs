@@ -47,8 +47,8 @@ function doPost(e) {
     const academicYear = data.academicYear || '2026-2027';
     const subFolderName = data.subFolder || '';
     const branch = data.branch || '';
-    const fileName = data.fileName || ('sinav-ses-' + Date.now() + '.mp3');
-    const mimeType = data.mimeType || 'audio/mpeg';
+    const fileName = data.fileName || ('sinav-arsiv-' + Date.now() + '.zip');
+    const mimeType = data.mimeType || 'application/zip';
     const base64Data = data.base64Data || '';
 
     if (!base64Data) {

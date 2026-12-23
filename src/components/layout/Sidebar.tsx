@@ -15,7 +15,8 @@ import {
   Clock,
   Globe,
   Users,
-  ShieldCheck
+  ShieldCheck,
+  Mic
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -224,6 +225,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             >
               <Calculator className="w-3.5 h-3.5 text-emerald-600" />
               <span>Not Hesaplama</span>
+            </button>
+
+            <button
+              onClick={() => { setActiveTab('tools'); setSelectedTool('speaking_audio'); }}
+              className={`w-full flex items-center space-x-2.5 px-3 py-2 rounded-lg text-xs transition ${
+                activeTab === 'tools' && _selectedTool === 'speaking_audio'
+                  ? 'bg-amber-50 text-amber-900 font-semibold'
+                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
+            >
+              <Mic className="w-3.5 h-3.5 text-rose-600" />
+              <span>Sınav Ses Dosyası Yükleme</span>
             </button>
 
             <button

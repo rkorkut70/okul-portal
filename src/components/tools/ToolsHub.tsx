@@ -5,6 +5,7 @@ import { CourseScheduleQuery } from './CourseScheduleQuery';
 import { GradeCalculator } from './GradeCalculator';
 import { UsefulLinksView } from './UsefulLinksView';
 import { AdvisorDirectoryView } from './AdvisorDirectoryView';
+import { SpeakingAudioUploadView } from './SpeakingAudioUploadView';
 import { Construction } from 'lucide-react';
 
 interface ToolsHubProps {
@@ -26,6 +27,7 @@ export const ToolsHub: React.FC<ToolsHubProps> = ({ selectedTool, setSelectedToo
       )}
       {selectedTool === 'forms' && <TemplatesHub />}
       {selectedTool === 'grade' && <GradeCalculator />}
+      {selectedTool === 'speaking_audio' && <SpeakingAudioUploadView />}
       {selectedTool === 'assignment' && (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-5">
           <div className="flex items-start gap-4 pb-5 border-b border-slate-100">

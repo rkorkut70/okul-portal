@@ -13,6 +13,7 @@ import {
   Layers,
   Sparkles,
   ShieldCheck,
+  Mic,
 } from 'lucide-react';
 import { getPortalUnits, PORTAL_CONFIG_EVENT } from '../../utils/portalConfig';
 import { useAuth } from '../../context/AuthContext';
@@ -208,6 +209,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
               { id: 'calendar', label: 'Akademik Takvim', Icon: Calendar, color: 'text-indigo-600' },
               { id: 'forms', label: 'Form & Şablonlar', Icon: FileText, color: 'text-amber-600' },
               { id: 'grade', label: 'Not Hesaplama', Icon: Calculator, color: 'text-emerald-600' },
+              { id: 'speaking_audio', label: 'Sınav Ses Dosyası Yükleme', Icon: Mic, color: 'text-rose-600' },
               { id: 'assignment', label: 'Ödev Takip Portalı', Icon: Sparkles, color: 'text-rose-600' },
             ].map(({ id, label, Icon, color }) => (
               <button

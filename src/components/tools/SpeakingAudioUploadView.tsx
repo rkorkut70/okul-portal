@@ -1,0 +1,803 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Mic,
+  Upload,
+  FolderOpen,
+  ExternalLink,
+  Search,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+  Settings,
+  Volume2,
+  UserCheck,
+  Calendar,
+  Link2,
+  Loader2,
+} from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import {
+  addSpeakingAudioRecord,
+  deleteSpeakingAudioRecord,
+  getAudioUploadScriptUrl,
+  getSpeakingAudioRecords,
+  saveAudioUploadScriptUrl,
+  SPEAKING_AUDIO_EVENT,
+} from '../../utils/firestoreSync';
+import { addAuditLog } from '../../utils/auditLog';
+import { formatTurkishDate } from '../../utils/dateFormat';
+import type { SpeakingAudioRecord, SpeakingExamType } from '../../types';
+
+const SES_ROOT_URL = 'https://drive.google.com/drive/folders/1VS8IjWLVlyGLz5aP6OGvu8UlTd69M6gN';
+
+const EXAM_CATEGORIES: Array<{
+  id: SpeakingExamType;
+  label: string;
+  folderUrl: string;
+  subFolders?: string[];
+}> = [
+  {
+    id: 'sozlu-sinav',
+    label: 'Sözlü Sınav',
+    folderUrl: 'https://drive.google.com/drive/folders/1kCh7oroRWUS-VmegbWIm42gUgt0SdIIv',
+  },
+  {
+    id: 'ara-sinav',
+    label: 'Ara Sınav',
+    folderUrl: 'https://drive.google.com/drive/folders/16xK9lIDIDyjdROxVLsYH3kGiv2zDxQiE',
+    subFolders: [
+      'Ara-Sinav-1',
+      'Ara-Sinav-2',
+      'Ara-Sinav-3',
+      'Ara-Sinav-4',
+      'Ara-Sinav-5',
+      'Ara-Sinav-6',
+    ],
+  },
+  {
+    id: 'final',
+    label: 'Final',
+    folderUrl: 'https://drive.google.com/drive/folders/1uGcDoPKA8B85ZxwhFGAsRgptPinpRhs_',
+  },
+  {
+    id: 'quiz',
+    label: 'Quiz',
+    folderUrl: 'https://drive.google.com/drive/folders/1y3ScLf6VKYayAtWIz73udfMz5WaC4CJo',
+  },
+  {
+    id: 'ydys',
+    label: 'YDYS',
+    folderUrl: 'https://drive.google.com/drive/folders/1zGb6YJgeD0HnFeHbGflddVaR91O3I1uy',
+  },
+];
+
+const BRANCH_OPTIONS = [
+  'İHS 101', 'İHS 102', 'İHS 103', 'İHS 104', 'İHS 105', 'İHS 106',
+  'İHS 107', 'İHS 108', 'İHS 109', 'İHS 110', 'İHS 111', 'İHS 112',
+  'İHS 113', 'İHS 114', 'İHS 115', 'İHS 116', 'İHS 117',
+  'AHS 101', 'AHS 102', 'AHS 103',
+  'FHS 101', 'FHS 102', 'FHS 103',
+  'YDYS / Muafiyet',
+];
+
+const MAX_AUDIO_BYTES = 25 * 1024 * 1024; // 25 MB (Google Apps Script POST limiti dahilinde)
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function extractDriveFileId(url: string): string | undefined {
+  const m =
+    url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+    url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return m?.[1];
+}
+
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const commaIdx = result.indexOf(',');
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('Ses dosyası okunamadı.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+export const SpeakingAudioUploadView: React.FC = () => {
+  const { user } = useAuth();
+  const [records, setRecords] = useState<SpeakingAudioRecord[]>(() => getSpeakingAudioRecords());
+  const [scriptUrl, setScriptUrl] = useState<string>(() => getAudioUploadScriptUrl());
+  const [showAdminConfig, setShowAdminConfig] = useState(false);
+  const [draftScriptUrl, setDraftScriptUrl] = useState<string>(() => getAudioUploadScriptUrl());
+
+  // Form state
+  const [examType, setExamType] = useState<SpeakingExamType>('sozlu-sinav');
+  const [academicYear, setAcademicYear] = useState('2026-2027');
+  const [subFolder, setSubFolder] = useState('Ara-Sinav-1');
+  const [branch, setBranch] = useState('İHS 101');
+  const [title, setTitle] = useState('');
+  const [studentInfo, setStudentInfo] = useState('');
+  const [notes, setNotes] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [manualDriveUrl, setManualDriveUrl] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Filter state
+  const [filterType, setFilterType] = useState<'all' | SpeakingExamType>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const sync = () => {
+      setRecords(getSpeakingAudioRecords());
+      const latestUrl = getAudioUploadScriptUrl();
+      setScriptUrl(latestUrl);
+      setDraftScriptUrl(latestUrl);
+    };
+    window.addEventListener(SPEAKING_AUDIO_EVENT, sync);
+    return () => window.removeEventListener(SPEAKING_AUDIO_EVENT, sync);
+  }, []);
+
+  const currentExamMeta = useMemo(
+    () => EXAM_CATEGORIES.find((c) => c.id === examType) || EXAM_CATEGORIES[0],
+    [examType]
+  );
+
+  const isManagerOrAdmin =
+    user?.role === 'admin' ||
+    (user?.role === 'cpd_manager' && user?.managedUnitId === 'testing');
+
+  const canDeleteRecord = (rec: SpeakingAudioRecord) => {
+    if (!user) return false;
+    if (isManagerOrAdmin) return true;
+    return rec.uploadedByEmail.toLowerCase() === user.email.toLowerCase();
+  };
+
+  const filteredRecords = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return records.filter((rec) => {
+      const matchType = filterType === 'all' || rec.examType === filterType;
+      const matchQuery =
+        !q ||
+        rec.title.toLowerCase().includes(q) ||
+        rec.branch.toLowerCase().includes(q) ||
+        rec.uploadedBy.toLowerCase().includes(q) ||
+        (rec.studentInfo || '').toLowerCase().includes(q) ||
+        rec.fileName.toLowerCase().includes(q);
+      return matchType && matchQuery;
+    });
+  }, [records, filterType, searchQuery]);
+
+  const handleFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFeedback(null);
+    const file = e.target.files?.[0];
+    if (!file) {
+      setSelectedFile(null);
+      return;
+    }
+    if (file.size > MAX_AUDIO_BYTES) {
+      setFeedback({
+        type: 'error',
+        text: 'Seçilen ses dosyası 25 MB sınırını aşıyor. Daha büyük dosyaları doğrudan Drive klasörüne yükleyip bağlantısını yapıştırabilirsiniz.',
+      });
+      setSelectedFile(null);
+      return;
+    }
+    setSelectedFile(file);
+    if (!title.trim()) {
+      setTitle(file.name.replace(/\.[^/.]+$/, ''));
+    }
+  };
+
+  const handleSaveScriptUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveAudioUploadScriptUrl(draftScriptUrl);
+    setShowAdminConfig(false);
+    setFeedback({
+      type: 'success',
+      text: 'Google Drive Apps Script yükleme köprüsü kaydedildi ve tüm kullanıcılarla senkronize edildi.',
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFeedback(null);
+
+    if (!user) {
+      setFeedback({ type: 'error', text: 'Ses dosyası yüklemek için giriş yapmalısınız.' });
+      return;
+    }
+
+    if (!title.trim()) {
+      setFeedback({ type: 'error', text: 'Lütfen sınav/oturum başlığını girin.' });
+      return;
+    }
+
+    const activeSubFolder = currentExamMeta.subFolders ? subFolder : undefined;
+
+    // 1. Doğrudan dosya yükleme (Apps Script Web App üzerinden Google Drive 'ses' klasörüne)
+    if (selectedFile) {
+      if (!scriptUrl) {
+        setFeedback({
+          type: 'error',
+          text: 'Otomatik Drive yükleme köprüsü henüz tanımlanmamış. Yönetici ayarından Apps Script URL’si ekleyin veya dosyayı Drive klasörüne yükleyip bağlantısını yapıştırın.',
+        });
+        return;
+      }
+
+      setIsUploading(true);
+      try {
+        const base64Data = await fileToBase64(selectedFile);
+        const resp = await fetch(scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            examType,
+            academicYear,
+            subFolder: activeSubFolder || '',
+            branch,
+            fileName: `${branch.replace(/\s+/g, '-')}_${selectedFile.name}`,
+            mimeType: selectedFile.type || 'audio/mpeg',
+            base64Data,
+          }),
+        });
+
+        const result = await resp.json();
+        if (!result?.ok || !result?.viewUrl) {
+          throw new Error(result?.error || 'Google Drive yüklemesi başarısız oldu.');
+        }
+
+        const record: SpeakingAudioRecord = {
+          id: `aud-${Date.now()}`,
+          examType,
+          examLabel: currentExamMeta.label,
+          academicYear,
+          subFolder: activeSubFolder,
+          branch,
+          title: title.trim(),
+          studentInfo: studentInfo.trim() || undefined,
+          notes: notes.trim() || undefined,
+          fileName: selectedFile.name,
+          fileSize: Math.max(0, Math.round(selectedFile.size)),
+          driveFileId: result.fileId,
+          driveViewUrl: result.viewUrl,
+          driveStreamUrl: result.streamUrl,
+          uploadedBy: `${user.title} ${user.name}`.trim(),
+          uploadedByEmail: user.email.trim().toLowerCase(),
+          uploadedAt: new Date().toISOString(),
+        };
+
+        addSpeakingAudioRecord(record);
+        addAuditLog({
+          userEmail: user.email,
+          userName: user.name,
+          userRole: user.role,
+          action: 'content_change',
+          description: `Konuşma sınavı ses dosyası Drive'a yüklendi: ${record.branch} - ${record.title}`,
+        });
+
+        setTitle('');
+        setStudentInfo('');
+        setNotes('');
+        setSelectedFile(null);
+        setFeedback({
+          type: 'success',
+          text: `Ses dosyası Google Drive "ses/${examType}" dizinine yüklendi ve portala kaydedildi.`,
+        });
+      } catch (err) {
+        setFeedback({
+          type: 'error',
+          text:
+            err instanceof Error
+              ? err.message
+              : 'Drive yüklemesi sırasında bir hata oluştu.',
+        });
+      } finally {
+        setIsUploading(false);
+      }
+      return;
+    }
+
+    // 2. Harici Drive bağlantısı ile kayıt
+    if (manualDriveUrl.trim()) {
+      const driveId = extractDriveFileId(manualDriveUrl.trim());
+      const record: SpeakingAudioRecord = {
+        id: `aud-${Date.now()}`,
+        examType,
+        examLabel: currentExamMeta.label,
+        academicYear,
+        subFolder: activeSubFolder,
+        branch,
+        title: title.trim(),
+        studentInfo: studentInfo.trim() || undefined,
+        notes: notes.trim() || undefined,
+        fileName: `${title.trim()} (Drive Bağlantısı)`,
+        fileSize: 0,
+        driveFileId: driveId,
+        driveViewUrl: manualDriveUrl.trim(),
+        driveStreamUrl: driveId ? `https://drive.google.com/uc?export=download&id=${driveId}` : undefined,
+        uploadedBy: `${user.title} ${user.name}`.trim(),
+        uploadedByEmail: user.email.trim().toLowerCase(),
+        uploadedAt: new Date().toISOString(),
+      };
+
+      addSpeakingAudioRecord(record);
+      addAuditLog({
+        userEmail: user.email,
+        userName: user.name,
+        userRole: user.role,
+        action: 'content_change',
+        description: `Konuşma sınavı ses kaydı eklendi: ${record.branch} - ${record.title}`,
+      });
+
+      setTitle('');
+      setStudentInfo('');
+      setNotes('');
+      setManualDriveUrl('');
+      setFeedback({
+        type: 'success',
+        text: 'Konuşma sınavı ses kaydı başarıyla listeye eklendi.',
+      });
+      return;
+    }
+
+    setFeedback({
+      type: 'error',
+      text: 'Lütfen bilgisayardan bir ses dosyası seçin veya Google Drive dosya bağlantısı girin.',
+    });
+  };
+
+  const handleDelete = (rec: SpeakingAudioRecord) => {
+    deleteSpeakingAudioRecord(rec.id);
+    if (user) {
+      addAuditLog({
+        userEmail: user.email,
+        userName: user.name,
+        userRole: user.role,
+        action: 'content_change',
+        description: `Konuşma sınavı ses kaydı listeden kaldırıldı: ${rec.branch} - ${rec.title}`,
+      });
+    }
+    setFeedback({ type: 'success', text: 'Ses kaydı listeden kaldırıldı.' });
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Üst Başlık */}
+      <div className="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-600 to-indigo-800 text-white flex items-center justify-center shadow-md shrink-0">
+              <Mic className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg sm:text-xl font-black text-slate-900">
+                  Sınav Ses Dosyası Yükleme
+                </h2>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  Google Drive Arşivi (0 TL Maliyet)
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                Konuşma sınavlarına ait ses kayıtlarını doğrudan kurumsal Drive <strong>ses/</strong> dizinine yükleyin, şube ve sınav türüne göre arşivleyin.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <a
+              href={SES_ROOT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition active:scale-95"
+            >
+              <FolderOpen className="w-4 h-4 text-amber-600" />
+              <span>Drive "ses" Klasörü</span>
+              <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
+            </a>
+
+            {isManagerOrAdmin && (
+              <button
+                type="button"
+                onClick={() => setShowAdminConfig((v) => !v)}
+                className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0f2942] hover:bg-blue-900 text-white text-xs font-bold transition active:scale-95 cursor-pointer"
+              >
+                <Settings className="w-4 h-4 text-amber-400" />
+                <span>Drive Köprü Ayarı</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Yönetici Apps Script Ayar Kutusu */}
+        {showAdminConfig && isManagerOrAdmin && (
+          <form
+            onSubmit={handleSaveScriptUrl}
+            className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"
+          >
+            <div className="text-xs font-bold text-slate-900">
+              Google Apps Script Web App Bağlantısı (Doğrudan Drive Yüklemesi İçin)
+            </div>
+            <p className="text-[11px] text-slate-600 leading-relaxed">
+              <code>scripts/google_apps_script_audio_upload.gs</code> dosyasını{' '}
+              <a
+                href="https://script.google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-700 underline font-semibold"
+              >
+                script.google.com
+              </a>{' '}
+              üzerinde Web App olarak yayınlayıp oluşan <code>/exec</code> URL'sini aşağıya yapıştırın.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="url"
+                value={draftScriptUrl}
+                onChange={(e) => setDraftScriptUrl(e.target.value)}
+                placeholder="https://script.google.com/macros/s/.../exec"
+                className="flex-1 min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer shrink-0"
+              >
+                Kaydet &amp; Yayınla
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+
+      {feedback && (
+        <div
+          className={`p-3.5 rounded-2xl border text-xs font-semibold flex items-center gap-2 ${
+            feedback.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-rose-50 border-rose-200 text-rose-800'
+          }`}
+        >
+          {feedback.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 shrink-0" />
+          )}
+          <span>{feedback.text}</span>
+        </div>
+      )}
+
+      {/* Ana İçerik: Sol Yükleme Formu + Sağ Kayıt Listesi */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="lg:col-span-5 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-xs space-y-4 self-start"
+        >
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
+              <Upload className="w-4 h-4 text-rose-600" />
+              <span>Yeni Ses Dosyası Yükle</span>
+            </h3>
+            <a
+              href={currentExamMeta.folderUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] font-bold text-blue-700 hover:underline inline-flex items-center gap-1"
+            >
+              <span>Hedef Klasör</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-bold text-slate-700">Sınav Türü *</label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              {EXAM_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setExamType(cat.id)}
+                  className={`min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
+                    examType === cat.id
+                      ? 'bg-[#0f2942] text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700">Akademik Yıl</label>
+              <select
+                value={academicYear}
+                onChange={(e) => setAcademicYear(e.target.value)}
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              >
+                <option value="2026-2027">2026-2027</option>
+                <option value="2025-2026">2025-2026</option>
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700">Şube / Program *</label>
+              <select
+                value={branch}
+                onChange={(e) => setBranch(e.target.value)}
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              >
+                {BRANCH_OPTIONS.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {currentExamMeta.subFolders && (
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700">Ara Sınav Klasörü</label>
+              <select
+                value={subFolder}
+                onChange={(e) => setSubFolder(e.target.value)}
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              >
+                {currentExamMeta.subFolders.map((sf) => (
+                  <option key={sf} value={sf}>
+                    {sf}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-slate-700">Kayıt Başlığı *</label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Örn: İHS 101 Konuşma Sınavı - Oturum 1"
+              className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              required
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-slate-700">
+              Öğrenci / Grup Bilgisi (Opsiyonel)
+            </label>
+            <input
+              type="text"
+              value={studentInfo}
+              onChange={(e) => setStudentInfo(e.target.value)}
+              placeholder="Örn: 221045012 - Ahmet Yılmaz / Eşli Oturum"
+              className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <label className="text-xs font-bold text-slate-800 flex items-center justify-between">
+              <span>Ses Dosyası Seç (MP3, WAV, M4A — Maks. 25 MB)</span>
+              <span
+                className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+                  scriptUrl
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-amber-100 text-amber-900'
+                }`}
+              >
+                {scriptUrl ? 'Drive Köprüsü Aktif' : 'Köprü Ayarı Bekliyor'}
+              </span>
+            </label>
+            <input
+              type="file"
+              accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.webm,.mp4"
+              onChange={handleFilePick}
+              className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-rose-50 file:text-rose-800 hover:file:bg-rose-100 cursor-pointer"
+            />
+            {selectedFile && (
+              <div className="text-[11px] font-semibold text-emerald-700">
+                Seçildi: {selectedFile.name} ({formatBytes(selectedFile.size)})
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <Link2 className="w-3.5 h-3.5 text-slate-400" />
+              <span>veya Drive Dosya Bağlantısı (Doğrudan Klasöre Yüklediyseniz)</span>
+            </label>
+            <input
+              type="url"
+              value={manualDriveUrl}
+              onChange={(e) => setManualDriveUrl(e.target.value)}
+              placeholder="https://drive.google.com/file/d/..."
+              className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-slate-700">Not (Opsiyonel)</label>
+            <textarea
+              rows={2}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Sınav oturumu veya değerlendirme ile ilgili kısa not..."
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={isUploading}
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0f2942] hover:bg-blue-900 disabled:opacity-60 text-white text-xs font-bold transition active:scale-95 cursor-pointer"
+          >
+            {isUploading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Google Drive'a Yükleniyor...</span>
+              </>
+            ) : (
+              <>
+                <Upload className="w-4 h-4" />
+                <span>Ses Kaydını Yükle &amp; Arşivle</span>
+              </>
+            )}
+          </button>
+        </form>
+
+        {/* Kayıt Listesi */}
+        <div className="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
+              <Volume2 className="w-4 h-4 text-indigo-600" />
+              <span>Yüklenen Ses Kayıtları ({filteredRecords.length})</span>
+            </h3>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Şube, hoca, öğrenci veya başlık ara..."
+                className="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setFilterType('all')}
+              className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
+                filterType === 'all'
+                  ? 'bg-[#0f2942] text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              Tümü ({records.length})
+            </button>
+            {EXAM_CATEGORIES.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setFilterType(cat.id)}
+                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer active:scale-95 ${
+                  filterType === cat.id
+                    ? 'bg-indigo-700 text-white font-bold'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          {filteredRecords.length === 0 ? (
+            <div className="p-10 rounded-2xl bg-slate-50 border border-slate-200/70 text-center space-y-2 text-slate-500">
+              <Mic className="w-8 h-8 mx-auto text-slate-300" />
+              <div className="text-xs font-bold text-slate-700">
+                Henüz kayıtlı ses dosyası bulunmuyor
+              </div>
+              <p className="text-[11px] max-w-sm mx-auto">
+                Soldaki formdan konuşma sınavı ses dosyanızı seçip doğrudan Google Drive <strong>ses/</strong> klasörüne yükleyebilirsiniz.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredRecords.map((rec) => (
+                <div
+                  key={rec.id}
+                  className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#0f2942] text-white">
+                          {rec.branch}
+                        </span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
+                          {rec.examLabel}
+                          {rec.subFolder ? ` · ${rec.subFolder}` : ''}
+                        </span>
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-600 border border-slate-200">
+                          {rec.fileSize > 0 ? formatBytes(rec.fileSize) : 'Google Drive'}
+                        </span>
+                      </div>
+
+                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 break-words">
+                        {rec.title}
+                      </h4>
+                      {rec.studentInfo && (
+                        <div className="text-xs text-slate-700 font-medium">
+                          Öğrenci / Grup: {rec.studentInfo}
+                        </div>
+                      )}
+                      {rec.notes && (
+                        <p className="text-xs text-slate-600 leading-relaxed">{rec.notes}</p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <a
+                        href={rec.driveViewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-blue-50 text-blue-800 text-xs font-bold transition"
+                      >
+                        <span>Drive'da Aç</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+
+                      {canDeleteRecord(rec) && (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(rec)}
+                          className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                          title="Kaydı Sil"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {rec.driveStreamUrl && (
+                    <audio
+                      controls
+                      preload="none"
+                      src={rec.driveStreamUrl}
+                      className="w-full h-9"
+                    />
+                  )}
+
+                  <div className="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span className="inline-flex items-center gap-1">
+                      <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{rec.uploadedBy}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{formatTurkishDate(rec.uploadedAt.slice(0, 10))}</span>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

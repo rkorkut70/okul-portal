@@ -173,3 +173,25 @@ export interface UsefulLinkItem {
   url: string;
   description: string;
 }
+
+export type SpeakingExamType = 'ara-sinav' | 'final' | 'quiz' | 'sozlu-sinav' | 'ydys';
+
+export interface SpeakingAudioRecord {
+  id: string;
+  examType: SpeakingExamType;
+  examLabel: string;
+  academicYear: string;
+  subFolder?: string;
+  branch: string;
+  title: string;
+  studentInfo?: string;
+  notes?: string;
+  fileName: string;
+  fileSize: number;
+  driveFileId?: string;
+  driveViewUrl: string;
+  driveStreamUrl?: string;
+  uploadedBy: string;
+  uploadedByEmail: string;
+  uploadedAt: string;
+}

@@ -100,16 +100,45 @@ function extractDriveFileId(url: string): string | undefined {
   return m?.[1];
 }
 
-function fileToBase64(file: File): Promise<string> {
+function uploadFileToResumableUrl(
+  uploadUrl: string,
+  file: File,
+  onProgress: (percent: number) => void
+): Promise<{ id: string }> {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      const commaIdx = result.indexOf(',');
-      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', uploadUrl, true);
+    xhr.setRequestHeader('Content-Type', file.type || 'application/zip');
+
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable && ev.total > 0) {
+        onProgress(Math.min(99, Math.round((ev.loaded / ev.total) * 100)));
+      }
     };
-    reader.onerror = () => reject(new Error('Ses dosyası okunamadı.'));
-    reader.readAsDataURL(file);
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const parsed = JSON.parse(xhr.responseText || '{}');
+          if (parsed?.id) {
+            onProgress(100);
+            resolve({ id: parsed.id });
+            return;
+          }
+        } catch {
+          // ignore
+        }
+        reject(new Error('Drive yanıtından dosya kimliği okunamadı.'));
+      } else {
+        reject(new Error(`Google Drive aktarımı başarısız oldu (HTTP ${xhr.status}).`));
+      }
+    };
+
+    xhr.onerror = () => {
+      reject(new Error('Ağ veya CORS hatası nedeniyle Google Drive aktarımı kesildi.'));
+    };
+
+    xhr.send(file);
   });
 }
 
@@ -131,6 +160,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [manualDriveUrl, setManualDriveUrl] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   // Filter state
@@ -246,25 +276,53 @@ export const SpeakingAudioUploadView: React.FC = () => {
       }
 
       setIsUploading(true);
+      setUploadProgress(0);
       try {
-        const base64Data = await fileToBase64(selectedFile);
-        const resp = await fetch(scriptUrl, {
+        const targetFileName = `${branch.replace(/\s+/g, '-')}_${selectedFile.name}`;
+        const mimeType = selectedFile.type || 'application/zip';
+
+        // 1. Apps Script üzerinden Google Drive Resumable Upload oturumu başlat
+        const initResp = await fetch(scriptUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
+            action: 'initUpload',
             examType,
             academicYear,
             subFolder: activeSubFolder || '',
             branch,
-            fileName: `${branch.replace(/\s+/g, '-')}_${selectedFile.name}`,
-            mimeType: selectedFile.type || 'audio/mpeg',
-            base64Data,
+            fileName: targetFileName,
+            mimeType,
+            fileSize: selectedFile.size,
+            origin: window.location.origin,
           }),
         });
 
-        const result = await resp.json();
+        const initData = await initResp.json();
+        if (!initData?.ok || !initData?.uploadUrl) {
+          throw new Error(initData?.error || 'Google Drive yükleme oturumu başlatılamadı.');
+        }
+
+        // 2. Dosyayı doğrudan tarayıcıdan Google Drive'a yükle (100 MB+ destekli)
+        const uploaded = await uploadFileToResumableUrl(
+          initData.uploadUrl,
+          selectedFile,
+          (pct) => setUploadProgress(pct)
+        );
+
+        // 3. Paylaşım iznini ve Drive URL'lerini kesinleştir
+        const finalResp = await fetch(scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'finalizeUpload',
+            fileId: uploaded.id,
+          }),
+        });
+
+        const result = await finalResp.json();
         if (!result?.ok || !result?.viewUrl) {
-          throw new Error(result?.error || 'Google Drive yüklemesi başarısız oldu.');
+          throw new Error(result?.error || 'Drive dosya paylaşımı tamamlanamadı.');
         }
 
         const record: SpeakingAudioRecord = {
@@ -293,16 +351,17 @@ export const SpeakingAudioUploadView: React.FC = () => {
           userName: user.name,
           userRole: user.role,
           action: 'content_change',
-          description: `Konuşma sınavı ses dosyası Drive'a yüklendi: ${record.branch} - ${record.title}`,
+          description: `Konuşma sınavı arşivi Drive'a yüklendi: ${record.branch} - ${record.title}`,
         });
 
         setTitle('');
         setStudentInfo('');
         setNotes('');
         setSelectedFile(null);
+        setUploadProgress(0);
         setFeedback({
           type: 'success',
-          text: `Ses dosyası Google Drive "ses/${examType}" dizinine yüklendi ve portala kaydedildi.`,
+          text: `Arşiv dosyası doğrudan Google Drive "ses/${examType}" dizinine yüklendi ve portala kaydedildi.`,
         });
       } catch (err) {
         setFeedback({
@@ -660,6 +719,21 @@ export const SpeakingAudioUploadView: React.FC = () => {
             />
           </div>
 
+          {isUploading && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                <span>Google Drive'a Aktarılıyor...</span>
+                <span>%{uploadProgress}</span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                <div
+                  className="h-full bg-emerald-600 transition-all duration-150"
+                  style={{ width: `${uploadProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
+
           <button
             type="submit"
             disabled={isUploading}
@@ -668,7 +742,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
             {isUploading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Google Drive'a Yükleniyor...</span>
+                <span>Google Drive'a Yükleniyor (%{uploadProgress})...</span>
               </>
             ) : (
               <>

@@ -624,44 +624,44 @@ export const SpeakingAudioUploadView: React.FC = () => {
         ))}
       </div>
 
-      {/* Ana İçerik: Sol Adım Adım Yükleme Formu + Sağ Kayıt Listesi */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Form */}
-        <form
-          onSubmit={handleSubmit}
-          className="lg:col-span-5 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-xs space-y-4 self-start"
-        >
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-            <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
-              <Upload className="w-4 h-4 text-rose-600" />
-              <span>Yeni Sınav Arşivi Yükle (.zip / .rar)</span>
-            </h3>
-            <a
-              href={currentExamMeta.folderUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[11px] font-bold text-blue-700 hover:underline inline-flex items-center gap-1"
-            >
-              <span>Hedef Klasör</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
+      {/* Ana İçerik: Üstte Tam Genişlikli Adım Adım Yükleme Alanı */}
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-xs space-y-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+            <Upload className="w-4 h-4 text-rose-600" />
+            <span>Yeni Sınav Arşivi Yükle (.zip / .rar)</span>
+          </h3>
+          <a
+            href={currentExamMeta.folderUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[11px] font-bold text-blue-800 inline-flex items-center gap-1.5 transition"
+          >
+            <span>Hedef Drive Klasörü</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
 
+        {/* 1. ve 2. Adımlar: Dengeli Üst Sıra */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* 1. ADIM */}
-          <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/80 space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-[#0f2942] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+          <div className="lg:col-span-7 p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-3.5">
+            <div className="flex items-center gap-2.5">
+              <span className="w-7 h-7 rounded-full bg-[#0f2942] text-white text-xs font-black flex items-center justify-center shrink-0">
                 1
               </span>
               <div>
-                <div className="text-xs font-black text-slate-900">1. Adım: Sınav Türü ve Şube Seçimi</div>
+                <div className="text-xs sm:text-sm font-black text-slate-900">1. Adım: Sınav Türü ve Şube Seçimi</div>
                 <div className="text-[11px] text-slate-500">Dosyanın kaydedileceği Drive klasörünü belirleyin.</div>
               </div>
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700">Sınav Türü *</label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
                 {EXAM_CATEGORIES.map((cat) => (
                   <button
                     key={cat.id}
@@ -679,7 +679,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-700">Akademik Yıl</label>
                 <select
@@ -706,80 +706,83 @@ export const SpeakingAudioUploadView: React.FC = () => {
                   ))}
                 </select>
               </div>
-            </div>
 
-            {currentExamMeta.subFolders && (
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700">Ara Sınav Klasörü</label>
-                <select
-                  value={subFolder}
-                  onChange={(e) => setSubFolder(e.target.value)}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                >
-                  {currentExamMeta.subFolders.map((sf) => (
-                    <option key={sf} value={sf}>
-                      {sf}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
+              {currentExamMeta.subFolders && (
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-700">Ara Sınav Klasörü</label>
+                  <select
+                    value={subFolder}
+                    onChange={(e) => setSubFolder(e.target.value)}
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  >
+                    {currentExamMeta.subFolders.map((sf) => (
+                      <option key={sf} value={sf}>
+                        {sf}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* 2. ADIM */}
-          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5">
-            <div className="flex items-center gap-2 font-black text-amber-950">
-              <span className="w-6 h-6 rounded-full bg-amber-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">
-                2
-              </span>
-              <span>2. Adım: Arşiv Hazırlığı &amp; Sınav Tutanağı Uyarısı</span>
-            </div>
-            <div className="flex items-start gap-2 pl-8 leading-relaxed">
-              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-              <div>
-                Yalnızca <strong>.zip</strong> veya <strong>.rar</strong> arşiv dosyası yüklenebilir (tek tek ses dosyası yüklenemez). Arşiv dosyasının içine konuşma sınavı ses kayıtlarıyla birlikte imzalı <strong>Sınav Tutanağını</strong> da mutlaka ekleyiniz. (Maks. <strong>100 MB</strong>)
+          <div className="lg:col-span-5 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-2.5 flex flex-col justify-between">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2.5 font-black text-amber-950">
+                <span className="w-7 h-7 rounded-full bg-amber-600 text-white text-xs font-black flex items-center justify-center shrink-0">
+                  2
+                </span>
+                <span className="text-xs sm:text-sm">2. Adım: Arşiv Hazırlığı &amp; Tutanak</span>
               </div>
+              <ul className="space-y-1.5 pl-2 text-[11px] sm:text-xs leading-relaxed">
+                <li className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <span>
+                    Yalnızca <strong>.zip</strong> veya <strong>.rar</strong> arşiv dosyası yüklenebilir (tek tek ses dosyası yüklenemez).
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <span>
+                    Arşivin içine konuşma sınavı ses kayıtlarıyla birlikte imzalı <strong>Sınav Tutanağını</strong> da mutlaka ekleyiniz.
+                  </span>
+                </li>
+              </ul>
+            </div>
+            <div className="px-3 py-2 rounded-xl bg-white/80 border border-amber-200 text-[11px] font-bold text-amber-900">
+              Maksimum Dosya Boyutu: 100 MB
+            </div>
+          </div>
+        </div>
+
+        {/* 3. ADIM */}
+        <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-3.5">
+          <div className="flex items-center gap-2.5">
+            <span className="w-7 h-7 rounded-full bg-[#0f2942] text-white text-xs font-black flex items-center justify-center shrink-0">
+              3
+            </span>
+            <div>
+              <div className="text-xs sm:text-sm font-black text-slate-900">3. Adım: Kayıt Bilgileri ve Dosya Seçimi</div>
+              <div className="text-[11px] text-slate-500">Dosyayı kurala uygun adlandırın, seçin ve başlığı kontrol edin.</div>
             </div>
           </div>
 
-          {/* 3. ADIM */}
-          <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-200/80 space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-[#0f2942] text-white text-[11px] font-black flex items-center justify-center shrink-0">
-                3
+          <div className="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-[11px] sm:text-xs text-indigo-950 leading-relaxed flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-indigo-700 shrink-0 mt-0.5" />
+            <div>
+              <strong>Dosya Adlandırma Kuralı:</strong> Yüklenecek <code>.zip</code> / <code>.rar</code> dosyasına örnekteki gibi isim veriniz:{' '}
+              <code className="px-1.5 py-0.5 rounded bg-white border border-indigo-200 font-bold">
+                ihs101-(SINAV TARİHİ)-quiz3-konusma sinavi
+              </code>
+              <span className="block mt-1 text-indigo-800">
+                Formata uygun olmayan dosya adları kabul edilmez; dosya adında Türkçe karakterler (ç, ğ, ı, İ, ö, ş, ü) kullanılabilir.
               </span>
-              <div>
-                <div className="text-xs font-black text-slate-900">3. Adım: Kayıt Bilgileri ve Dosya Seçimi</div>
-                <div className="text-[11px] text-slate-500">Başlığı yazıp .zip / .rar arşivinizi seçin.</div>
-              </div>
             </div>
+          </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Kayıt Başlığı *</label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Örn: ihs101-24.12.2026-quiz3-konuşma sınavı"
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                required
-              />
-            </div>
-
-            <div className="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-950 leading-relaxed flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-indigo-700 shrink-0 mt-0.5" />
-              <div>
-                <strong>Dosya Adlandırma Kuralı:</strong> Yüklenecek <code>.zip</code> / <code>.rar</code> dosyasına örnekteki gibi isim veriniz:{' '}
-                <code className="px-1.5 py-0.5 rounded bg-white border border-indigo-200 font-bold">
-                  ihs101-(SINAV TARİHİ)-quiz3-konusma sinavi
-                </code>
-                <span className="block mt-1 text-indigo-800">
-                  Formata uygun olmayan dosya adları kabul edilmez; dosya adında Türkçe karakterler (ç, ğ, ı, İ, ö, ş, ü) kullanılabilir.
-                </span>
-              </div>
-            </div>
-
-            <div className="space-y-1.5 p-3 rounded-2xl bg-white border border-slate-200/80">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="space-y-1.5 p-3.5 rounded-2xl bg-white border border-slate-200/80">
               <label className="text-xs font-bold text-slate-800 flex items-center justify-between gap-2">
                 <span>Arşiv Dosyası Seç (.zip / .rar — Maks. 100 MB)</span>
                 <span
@@ -805,223 +808,232 @@ export const SpeakingAudioUploadView: React.FC = () => {
               )}
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <Link2 className="w-3.5 h-3.5 text-slate-400" />
-                <span>veya Drive Dosya Bağlantısı (Doğrudan Klasöre Yüklediyseniz)</span>
-              </label>
-              <input
-                type="url"
-                value={manualDriveUrl}
-                onChange={(e) => setManualDriveUrl(e.target.value)}
-                placeholder="https://drive.google.com/file/d/..."
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              />
-            </div>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700">Kayıt Başlığı *</label>
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Örn: ihs101-24.12.2026-quiz3-konuşma sınavı"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  required
+                />
+              </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">Not (Opsiyonel)</label>
-              <textarea
-                rows={2}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Sınav oturumu veya değerlendirme ile ilgili kısa not..."
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              />
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <Link2 className="w-3.5 h-3.5 text-slate-400" />
+                  <span>veya Drive Dosya Bağlantısı (Doğrudan Klasöre Yüklediyseniz)</span>
+                </label>
+                <input
+                  type="url"
+                  value={manualDriveUrl}
+                  onChange={(e) => setManualDriveUrl(e.target.value)}
+                  placeholder="https://drive.google.com/file/d/..."
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
             </div>
           </div>
 
-          {/* 4. ADIM */}
-          <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-200/80 space-y-2.5">
-            <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-[#0f2942] text-white text-[11px] font-black flex items-center justify-center shrink-0">
-                4
-              </span>
-              <div className="min-w-0">
-                <div className="text-xs font-black text-slate-900">4. Adım: Yükle &amp; Arşivle</div>
-                <div className="text-[11px] text-slate-600 truncate">
-                  Hedef: ses / {examType} / {academicYear}
-                  {currentExamMeta.subFolders ? ` / ${subFolder}` : ''} / {branch}
-                </div>
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-slate-700">Not (Opsiyonel)</label>
+            <textarea
+              rows={2}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Sınav oturumu veya değerlendirme ile ilgili kısa not..."
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        {/* 4. ADIM */}
+        <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-7 h-7 rounded-full bg-[#0f2942] text-white text-xs font-black flex items-center justify-center shrink-0">
+              4
+            </span>
+            <div className="min-w-0">
+              <div className="text-xs sm:text-sm font-black text-slate-900">4. Adım: Yükle &amp; Arşivle</div>
+              <div className="text-[11px] text-slate-600 truncate">
+                Hedef: ses / {examType} / {academicYear}
+                {currentExamMeta.subFolders ? ` / ${subFolder}` : ''} / {branch}
               </div>
             </div>
+          </div>
 
-            {isUploading && (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
-                  <span>Google Drive'a Aktarılıyor...</span>
-                  <span>%{uploadProgress}</span>
-                </div>
-                <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-                  <div
-                    className="h-full bg-emerald-600 transition-all duration-150"
-                    style={{ width: `${uploadProgress}%` }}
-                  />
-                </div>
-              </div>
+          <button
+            type="submit"
+            disabled={isUploading}
+            className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#0f2942] hover:bg-blue-900 disabled:opacity-60 text-white text-xs font-bold transition active:scale-95 cursor-pointer shrink-0"
+          >
+            {isUploading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Google Drive'a Yükleniyor (%{uploadProgress})...</span>
+              </>
+            ) : (
+              <>
+                <Upload className="w-4 h-4" />
+                <span>Ses Kaydını Yükle &amp; Arşivle</span>
+              </>
             )}
+          </button>
+        </div>
 
-            <button
-              type="submit"
-              disabled={isUploading}
-              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0f2942] hover:bg-blue-900 disabled:opacity-60 text-white text-xs font-bold transition active:scale-95 cursor-pointer"
-            >
-              {isUploading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Google Drive'a Yükleniyor (%{uploadProgress})...</span>
-                </>
-              ) : (
-                <>
-                  <Upload className="w-4 h-4" />
-                  <span>Ses Kaydını Yükle &amp; Arşivle</span>
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-
-        {/* Kayıt Listesi */}
-        <div className="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
-              <Volume2 className="w-4 h-4 text-indigo-600" />
-              <span>Yüklenen Ses Kayıtları ({filteredRecords.length})</span>
-            </h3>
-
-            <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Şube, hoca veya başlık ara..."
-                className="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+        {isUploading && (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
+              <span>Google Drive'a Aktarılıyor...</span>
+              <span>%{uploadProgress}</span>
+            </div>
+            <div className="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+              <div
+                className="h-full bg-emerald-600 transition-all duration-150"
+                style={{ width: `${uploadProgress}%` }}
               />
             </div>
           </div>
+        )}
+      </form>
 
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
+      {/* Sayfanın Altında: Yüklenen Ses Kayıtları Listesi */}
+      <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+            <Volume2 className="w-4 h-4 text-indigo-600" />
+            <span>Yüklenen Ses Kayıtları ({filteredRecords.length})</span>
+          </h3>
+
+          <div className="relative w-full sm:w-72">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Şube, hoca veya başlık ara..."
+              className="w-full min-h-[42px] pl-9 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => setFilterType('all')}
+            className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
+              filterType === 'all'
+                ? 'bg-[#0f2942] text-white'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            Tümü ({records.length})
+          </button>
+          {EXAM_CATEGORIES.map((cat) => (
             <button
+              key={cat.id}
               type="button"
-              onClick={() => setFilterType('all')}
-              className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
-                filterType === 'all'
-                  ? 'bg-[#0f2942] text-white'
+              onClick={() => setFilterType(cat.id)}
+              className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer active:scale-95 ${
+                filterType === cat.id
+                  ? 'bg-indigo-700 text-white font-bold'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
             >
-              Tümü ({records.length})
+              {cat.label}
             </button>
-            {EXAM_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setFilterType(cat.id)}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer active:scale-95 ${
-                  filterType === cat.id
-                    ? 'bg-indigo-700 text-white font-bold'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
+          ))}
+        </div>
 
-          {filteredRecords.length === 0 ? (
-            <div className="p-10 rounded-2xl bg-slate-50 border border-slate-200/70 text-center space-y-2 text-slate-500">
-              <Mic className="w-8 h-8 mx-auto text-slate-300" />
-              <div className="text-xs font-bold text-slate-700">
-                Henüz kayıtlı ses dosyası bulunmuyor
-              </div>
-              <p className="text-[11px] max-w-sm mx-auto">
-                Soldaki formdan konuşma sınavı ses dosyanızı seçip doğrudan Google Drive <strong>ses/</strong> klasörüne yükleyebilirsiniz.
-              </p>
+        {filteredRecords.length === 0 ? (
+          <div className="p-10 rounded-2xl bg-slate-50 border border-slate-200/70 text-center space-y-2 text-slate-500">
+            <Mic className="w-8 h-8 mx-auto text-slate-300" />
+            <div className="text-xs font-bold text-slate-700">
+              Henüz kayıtlı ses dosyası bulunmuyor
             </div>
-          ) : (
-            <div className="space-y-3">
-              {filteredRecords.map((rec) => (
-                <div
-                  key={rec.id}
-                  className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#0f2942] text-white">
-                          {rec.branch}
-                        </span>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
-                          {rec.examLabel}
-                          {rec.subFolder ? ` · ${rec.subFolder}` : ''}
-                        </span>
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-600 border border-slate-200">
-                          {rec.fileSize > 0 ? formatBytes(rec.fileSize) : 'Google Drive'}
-                        </span>
-                      </div>
-
-                      <h4 className="text-xs sm:text-sm font-bold text-slate-900 break-words">
-                        {rec.title}
-                      </h4>
-                      {rec.studentInfo && (
-                        <div className="text-xs text-slate-700 font-medium">
-                          Öğrenci / Grup: {rec.studentInfo}
-                        </div>
-                      )}
-                      {rec.notes && (
-                        <p className="text-xs text-slate-600 leading-relaxed">{rec.notes}</p>
-                      )}
+            <p className="text-[11px] max-w-md mx-auto">
+              Yukarıdaki 1–4 adımları izleyerek konuşma sınavı arşivinizi (.zip / .rar) doğrudan Google Drive <strong>ses/</strong> klasörüne yükleyebilirsiniz.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {filteredRecords.map((rec) => (
+              <div
+                key={rec.id}
+                className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3 flex flex-col justify-between"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#0f2942] text-white">
+                        {rec.branch}
+                      </span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
+                        {rec.examLabel}
+                        {rec.subFolder ? ` · ${rec.subFolder}` : ''}
+                      </span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-600 border border-slate-200">
+                        {rec.fileSize > 0 ? formatBytes(rec.fileSize) : 'Google Drive'}
+                      </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <a
-                        href={rec.driveViewUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-blue-50 text-blue-800 text-xs font-bold transition"
-                      >
-                        <span>Drive'da Aç</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-
-                      {canDeleteRecord(rec) && (
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(rec)}
-                          className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                          title="Kaydı Sil"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
+                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 break-words">
+                      {rec.title}
+                    </h4>
+                    {rec.notes && (
+                      <p className="text-xs text-slate-600 leading-relaxed">{rec.notes}</p>
+                    )}
                   </div>
 
-                  {rec.driveStreamUrl && /\.(mp3|wav|m4a|ogg|aac|webm)$/i.test(rec.fileName) && (
-                    <audio
-                      controls
-                      preload="none"
-                      src={rec.driveStreamUrl}
-                      className="w-full h-9"
-                    />
-                  )}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <a
+                      href={rec.driveViewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-blue-50 text-blue-800 text-xs font-bold transition"
+                    >
+                      <span>Drive'da Aç</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
 
-                  <div className="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <UserCheck className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{rec.uploadedBy}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{formatTurkishDate(rec.uploadedAt.slice(0, 10))}</span>
-                    </span>
+                    {canDeleteRecord(rec) && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(rec)}
+                        className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                        title="Kaydı Sil"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
+
+                {rec.driveStreamUrl && /\.(mp3|wav|m4a|ogg|aac|webm)$/i.test(rec.fileName) && (
+                  <audio
+                    controls
+                    preload="none"
+                    src={rec.driveStreamUrl}
+                    className="w-full h-9"
+                  />
+                )}
+
+                <div className="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                  <span className="inline-flex items-center gap-1">
+                    <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{rec.uploadedBy}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{formatTurkishDate(rec.uploadedAt.slice(0, 10))}</span>
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

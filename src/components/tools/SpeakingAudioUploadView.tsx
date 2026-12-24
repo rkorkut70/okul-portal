@@ -26,6 +26,7 @@ import {
 } from '../../utils/firestoreSync';
 import { addAuditLog } from '../../utils/auditLog';
 import { formatTurkishDate } from '../../utils/dateFormat';
+import { ACADEMIC_STAFF } from '../../data/schoolData';
 import type { SpeakingAudioRecord, SpeakingExamType } from '../../types';
 
 const SES_ROOT_URL = 'https://drive.google.com/drive/folders/1VS8IjWLVlyGLz5aP6OGvu8UlTd69M6gN';
@@ -182,6 +183,32 @@ export const SpeakingAudioUploadView: React.FC = () => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const uploaderOptions = useMemo(() => {
+    const names = ACADEMIC_STAFF.map((s) =>
+      `${s.title ? `${s.title} ` : ''}${s.name}`.trim()
+    );
+    const currentUserFull = user ? `${user.title ? `${user.title} ` : ''}${user.name}`.trim() : '';
+    if (currentUserFull && !names.includes(currentUserFull)) {
+      names.unshift(currentUserFull);
+    }
+    return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b, 'tr'));
+  }, [user]);
+
+  const [selectedUploader, setSelectedUploader] = useState<string>(() =>
+    user ? `${user.title ? `${user.title} ` : ''}${user.name}`.trim() : ''
+  );
+
+  useEffect(() => {
+    if (!selectedUploader && uploaderOptions.length > 0) {
+      const currentUserFull = user ? `${user.title ? `${user.title} ` : ''}${user.name}`.trim() : '';
+      setSelectedUploader(
+        currentUserFull && uploaderOptions.includes(currentUserFull)
+          ? currentUserFull
+          : uploaderOptions[0]
+      );
+    }
+  }, [user, uploaderOptions, selectedUploader]);
 
   // Filter state
   const [filterType, setFilterType] = useState<'all' | SpeakingExamType>('all');
@@ -365,7 +392,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
           driveFileId: result.fileId,
           driveViewUrl: result.viewUrl,
           driveStreamUrl: result.streamUrl,
-          uploadedBy: `${user.title} ${user.name}`.trim(),
+          uploadedBy: selectedUploader || `${user.title} ${user.name}`.trim(),
           uploadedByEmail: user.email.trim().toLowerCase(),
           uploadedAt: new Date().toISOString(),
         };
@@ -419,7 +446,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
         driveFileId: driveId,
         driveViewUrl: manualDriveUrl.trim(),
         driveStreamUrl: driveId ? `https://drive.google.com/uc?export=download&id=${driveId}` : undefined,
-        uploadedBy: `${user.title} ${user.name}`.trim(),
+        uploadedBy: selectedUploader || `${user.title} ${user.name}`.trim(),
         uploadedByEmail: user.email.trim().toLowerCase(),
         uploadedAt: new Date().toISOString(),
       };
@@ -723,6 +750,22 @@ export const SpeakingAudioUploadView: React.FC = () => {
                   className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   required
                 />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700">Yükleyen Öğretim Elemanı *</label>
+                <select
+                  value={selectedUploader}
+                  onChange={(e) => setSelectedUploader(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  required
+                >
+                  {uploaderOptions.map((person) => (
+                    <option key={person} value={person}>
+                      {person}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {currentExamMeta.subFolders && (

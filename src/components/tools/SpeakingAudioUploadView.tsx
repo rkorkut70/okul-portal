@@ -88,27 +88,23 @@ function isAllowedArchiveFile(file: File): boolean {
   return name.endsWith('.zip') || name.endsWith('.rar');
 }
 
-function validateArchiveFileName(fileName: string): { valid: boolean; reason?: string } {
-  const base = fileName.replace(/\.(zip|rar)$/i, '').trim();
-  if (!/^[a-zA-ZçğıöşüÇĞİÖŞÜ0-9\s._()-]+$/.test(base)) {
-    return {
-      valid: false,
-      reason:
-        'Dosya adında yalnızca harf (Türkçe karakterler dahil), rakam, boşluk, tire (-), nokta (.) ve parantez kullanılabilir.',
-    };
-  }
-  const parts = base
-    .split('-')
-    .map((p) => p.trim())
-    .filter(Boolean);
-  if (parts.length < 4) {
-    return {
-      valid: false,
-      reason:
-        'Dosya adı formata uygun değil. Lütfen dosya adını "ihs101-(SINAV TARİHİ)-quiz3-konusma sinavi" biçiminde (tire ile ayrılmış 4 bölüm) düzenleyip tekrar seçin. Türkçe karakter kullanabilirsiniz.',
-    };
-  }
-  return { valid: true };
+function buildGeneratedArchiveName(params: {
+  branch: string;
+  examDate: string;
+  examLabel: string;
+  subFolder?: string;
+  title?: string;
+  originalFileName?: string;
+}): string {
+  const branchSlug = params.branch.replace(/\s+/g, '');
+  const dateSlug = params.examDate
+    ? params.examDate.split('-').reverse().join('.')
+    : new Date().toLocaleDateString('tr-TR');
+  const examPart = params.subFolder || params.examLabel;
+  const descPart = (params.title || '').trim() || 'konuşma sınavı';
+  const extMatch = (params.originalFileName || '').match(/\.(zip|rar)$/i);
+  const ext = extMatch ? `.${extMatch[1].toLowerCase()}` : '.zip';
+  return `${branchSlug}-${dateSlug}-${examPart}-${descPart}${ext}`;
 }
 
 function formatBytes(bytes: number): string {
@@ -207,6 +203,19 @@ export const SpeakingAudioUploadView: React.FC = () => {
     [examType]
   );
 
+  const generatedFileName = useMemo(
+    () =>
+      buildGeneratedArchiveName({
+        branch,
+        examDate,
+        examLabel: currentExamMeta.label,
+        subFolder: currentExamMeta.subFolders ? subFolder : undefined,
+        title,
+        originalFileName: selectedFile?.name,
+      }),
+    [branch, examDate, currentExamMeta, subFolder, title, selectedFile?.name]
+  );
+
   const isManagerOrAdmin =
     user?.role === 'admin' ||
     (user?.role === 'cpd_manager' && user?.managedUnitId === 'testing');
@@ -256,20 +265,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
       e.target.value = '';
       return;
     }
-    const nameCheck = validateArchiveFileName(file.name);
-    if (!nameCheck.valid) {
-      setFeedback({
-        type: 'error',
-        text: nameCheck.reason || 'Dosya adı formata uygun değil.',
-      });
-      setSelectedFile(null);
-      e.target.value = '';
-      return;
-    }
     setSelectedFile(file);
-    if (!title.trim()) {
-      setTitle(file.name.replace(/\.[^/.]+$/, ''));
-    }
   };
 
   const handleSaveScriptUrl = (e: React.FormEvent) => {
@@ -291,12 +287,8 @@ export const SpeakingAudioUploadView: React.FC = () => {
       return;
     }
 
-    if (!title.trim()) {
-      setFeedback({ type: 'error', text: 'Lütfen sınav/oturum başlığını girin.' });
-      return;
-    }
-
     const activeSubFolder = currentExamMeta.subFolders ? subFolder : undefined;
+    const effectiveTitle = title.trim() || generatedFileName.replace(/\.(zip|rar)$/i, '');
 
     // 1. Doğrudan dosya yükleme (Apps Script Web App üzerinden Google Drive 'ses' klasörüne)
     if (selectedFile) {
@@ -311,7 +303,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
       setIsUploading(true);
       setUploadProgress(0);
       try {
-        const targetFileName = selectedFile.name;
+        const targetFileName = generatedFileName;
         const mimeType = selectedFile.type || 'application/zip';
 
         // 1. Apps Script üzerinden Google Drive Resumable Upload oturumu başlat
@@ -366,9 +358,9 @@ export const SpeakingAudioUploadView: React.FC = () => {
           examDate: examDate || undefined,
           subFolder: activeSubFolder,
           branch,
-          title: title.trim(),
+          title: effectiveTitle,
           notes: notes.trim() || undefined,
-          fileName: selectedFile.name,
+          fileName: targetFileName,
           fileSize: Math.max(0, Math.round(selectedFile.size)),
           driveFileId: result.fileId,
           driveViewUrl: result.viewUrl,
@@ -420,9 +412,9 @@ export const SpeakingAudioUploadView: React.FC = () => {
         examDate: examDate || undefined,
         subFolder: activeSubFolder,
         branch,
-        title: title.trim(),
+        title: effectiveTitle,
         notes: notes.trim() || undefined,
-        fileName: `${title.trim()} (Drive Bağlantısı)`,
+        fileName: `${effectiveTitle} (Drive Bağlantısı)`,
         fileSize: 0,
         driveFileId: driveId,
         driveViewUrl: manualDriveUrl.trim(),
@@ -592,8 +584,8 @@ export const SpeakingAudioUploadView: React.FC = () => {
           },
           {
             num: 3,
-            label: 'Başlık & Dosya Ekle',
-            done: Boolean(title.trim() && (selectedFile || manualDriveUrl.trim())),
+            label: 'Dosya & Detay Ekle',
+            done: Boolean(selectedFile || manualDriveUrl.trim()),
           },
           {
             num: 4,
@@ -796,14 +788,11 @@ export const SpeakingAudioUploadView: React.FC = () => {
 
           <div className="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-[11px] sm:text-xs text-indigo-950 leading-relaxed flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-indigo-700 shrink-0 mt-0.5" />
-            <div>
-              <strong>Dosya Adlandırma Kuralı:</strong> Yüklenecek <code>.zip</code> / <code>.rar</code> dosyasına örnekteki gibi isim veriniz:{' '}
-              <code className="px-1.5 py-0.5 rounded bg-white border border-indigo-200 font-bold">
-                ihs101-(SINAV TARİHİ)-quiz3-konusma sinavi
+            <div className="min-w-0">
+              <strong>Otomatik Drive Dosya Adı:</strong> Yüklediğiniz dosyanın mevcut adı ne olursa olsun sistem girilen bilgilere göre Drive'a aşağıdaki standart isimle kaydeder:
+              <code className="block mt-1 px-2 py-1 rounded bg-white border border-indigo-200 font-bold text-indigo-900 break-all">
+                {generatedFileName}
               </code>
-              <span className="block mt-1 text-indigo-800">
-                Formata uygun olmayan dosya adları kabul edilmez; dosya adında Türkçe karakterler (ç, ğ, ı, İ, ö, ş, ü) kullanılabilir.
-              </span>
             </div>
           </div>
 
@@ -836,14 +825,13 @@ export const SpeakingAudioUploadView: React.FC = () => {
 
             <div className="space-y-3">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700">Kayıt Başlığı *</label>
+                <label className="text-xs font-bold text-slate-700">Açıklama / Oturum Adı (Opsiyonel)</label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Örn: ihs101-24.12.2026-quiz3-konuşma sınavı"
+                  placeholder="Örn: Oturum 1 veya boş bırakın (konuşma sınavı)"
                   className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  required
                 />
               </div>
 

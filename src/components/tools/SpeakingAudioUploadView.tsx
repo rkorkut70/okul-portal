@@ -350,7 +350,13 @@ export const SpeakingAudioUploadView: React.FC = () => {
           }),
         });
 
-        const initData = await initResp.json();
+        const initRaw = await initResp.text();
+        if (initRaw.trim().startsWith('<')) {
+          throw new Error(
+            'Apps Script Web App erişim izni kapalı görünüyor. script.google.com -> Dağıt -> Dağıtımları yönet -> Erişimi olanlar: "Herkes (Anyone)" seçip yeni sürüm yayınlayın.'
+          );
+        }
+        const initData = JSON.parse(initRaw);
         if (!initData?.ok || !initData?.uploadUrl) {
           throw new Error(initData?.error || 'Google Drive yükleme oturumu başlatılamadı.');
         }
@@ -907,6 +913,23 @@ export const SpeakingAudioUploadView: React.FC = () => {
         </div>
 
         {/* 4. ADIM */}
+        {feedback && (
+          <div
+            className={`p-3.5 rounded-2xl border text-xs font-semibold flex items-center gap-2 ${
+              feedback.type === 'success'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                : 'bg-rose-50 border-rose-200 text-rose-800'
+            }`}
+          >
+            {feedback.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 shrink-0" />
+            )}
+            <span>{feedback.text}</span>
+          </div>
+        )}
+
         <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-7 h-7 rounded-full bg-[#0f2942] text-white text-xs font-black flex items-center justify-center shrink-0">

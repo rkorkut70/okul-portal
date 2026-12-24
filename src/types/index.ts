@@ -181,6 +181,7 @@ export interface SpeakingAudioRecord {
   examType: SpeakingExamType;
   examLabel: string;
   academicYear: string;
+  examDate?: string;
   subFolder?: string;
   branch: string;
   title: string;

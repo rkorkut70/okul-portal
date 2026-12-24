@@ -175,6 +175,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
   // Form state
   const [examType, setExamType] = useState<SpeakingExamType>('sozlu-sinav');
   const [academicYear, setAcademicYear] = useState('2026-2027');
+  const [examDate, setExamDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [subFolder, setSubFolder] = useState('Ara-Sinav-1');
   const [branch, setBranch] = useState('İHS 101');
   const [title, setTitle] = useState('');
@@ -361,6 +362,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
           examType,
           examLabel: currentExamMeta.label,
           academicYear,
+          examDate: examDate || undefined,
           subFolder: activeSubFolder,
           branch,
           title: title.trim(),
@@ -414,6 +416,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
         examType,
         examLabel: currentExamMeta.label,
         academicYear,
+        examDate: examDate || undefined,
         subFolder: activeSubFolder,
         branch,
         title: title.trim(),
@@ -679,7 +682,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-700">Akademik Yıl</label>
                 <select
@@ -705,6 +708,17 @@ export const SpeakingAudioUploadView: React.FC = () => {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-700">Sınav Tarihi *</label>
+                <input
+                  type="date"
+                  value={examDate}
+                  onChange={(e) => setExamDate(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  required
+                />
               </div>
 
               {currentExamMeta.subFolders && (
@@ -977,6 +991,11 @@ export const SpeakingAudioUploadView: React.FC = () => {
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white text-slate-600 border border-slate-200">
                         {rec.fileSize > 0 ? formatBytes(rec.fileSize) : 'Google Drive'}
                       </span>
+                      {rec.examDate && (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200">
+                          Sınav: {formatTurkishDate(rec.examDate)}
+                        </span>
+                      )}
                     </div>
 
                     <h4 className="text-xs sm:text-sm font-bold text-slate-900 break-words">

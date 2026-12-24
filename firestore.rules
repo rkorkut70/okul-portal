@@ -69,6 +69,7 @@ rules_version = '2';
 //   - driveStreamUrl: string | null (optional, 0..1000 chars)
 //   - studentInfo: string | null (optional, 0..300 chars)
 //   - notes: string | null (optional, 0..2000 chars)
+//   - examDate: string | null (optional, 0..20 chars)
 //
 // ============================================================================
 
@@ -302,7 +303,8 @@ service cloud.firestore {
                'driveFileId',
                'driveStreamUrl',
                'studentInfo',
-               'notes'
+               'notes',
+               'examDate'
              ]) &&
              hasRequiredFields([
                'id',
@@ -338,7 +340,8 @@ service cloud.firestore {
              isValidOptionalString('driveFileId', 0, 200) &&
              isValidOptionalString('driveStreamUrl', 0, 1000) &&
              isValidOptionalString('studentInfo', 0, 300) &&
-             isValidOptionalString('notes', 0, 2000);
+             isValidOptionalString('notes', 0, 2000) &&
+             isValidOptionalString('examDate', 0, 20);
     }
 
     // ========================================================================

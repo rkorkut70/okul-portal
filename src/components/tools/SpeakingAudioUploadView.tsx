@@ -77,8 +77,9 @@ const BRANCH_OPTIONS = [
   'İHS 113', 'İHS 114', 'İHS 115', 'İHS 116', 'İHS 117',
   'AHS 101', 'AHS 102', 'AHS 103',
   'FHS 101', 'FHS 102', 'FHS 103',
-  'YDYS / Muafiyet',
 ];
+
+const YDYS_ROOM_OPTIONS = Array.from({ length: 18 }, (_, i) => `D${i + 1}`);
 
 const MAX_ARCHIVE_BYTES = 100 * 1024 * 1024; // 100 MB
 
@@ -669,7 +670,16 @@ export const SpeakingAudioUploadView: React.FC = () => {
                   <button
                     key={cat.id}
                     type="button"
-                    onClick={() => setExamType(cat.id)}
+                    onClick={() => {
+                      setExamType(cat.id);
+                      if (cat.id === 'ydys') {
+                        if (!YDYS_ROOM_OPTIONS.includes(branch)) {
+                          setBranch('D1');
+                        }
+                      } else if (YDYS_ROOM_OPTIONS.includes(branch)) {
+                        setBranch('İHS 101');
+                      }
+                    }}
                     className={`min-h-[40px] px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer active:scale-95 ${
                       examType === cat.id
                         ? 'bg-[#0f2942] text-white shadow-xs'
@@ -696,13 +706,15 @@ export const SpeakingAudioUploadView: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700">Şube / Program *</label>
+                <label className="text-xs font-bold text-slate-700">
+                  {examType === 'ydys' ? 'Derslik Adı *' : 'Şube / Program *'}
+                </label>
                 <select
                   value={branch}
                   onChange={(e) => setBranch(e.target.value)}
                   className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 >
-                  {BRANCH_OPTIONS.map((b) => (
+                  {(examType === 'ydys' ? YDYS_ROOM_OPTIONS : BRANCH_OPTIONS).map((b) => (
                     <option key={b} value={b}>
                       {b}
                     </option>

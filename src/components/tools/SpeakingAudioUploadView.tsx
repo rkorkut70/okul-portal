@@ -80,7 +80,7 @@ const BRANCH_OPTIONS = [
   'YDYS / Muafiyet',
 ];
 
-const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024; // 50 MB
+const MAX_ARCHIVE_BYTES = 100 * 1024 * 1024; // 100 MB
 
 function isAllowedArchiveFile(file: File): boolean {
   const name = file.name.toLowerCase();
@@ -197,7 +197,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
     if (file.size > MAX_ARCHIVE_BYTES) {
       setFeedback({
         type: 'error',
-        text: 'Seçilen arşiv dosyası 50 MB sınırını aşıyor. Daha büyük dosyaları doğrudan Drive klasörüne yükleyip bağlantısını yapıştırabilirsiniz.',
+        text: 'Seçilen arşiv dosyası 100 MB sınırını aşıyor. Daha büyük dosyaları doğrudan Drive klasörüne yükleyip bağlantısını yapıştırabilirsiniz.',
       });
       setSelectedFile(null);
       e.target.value = '';
@@ -611,7 +611,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
 
           <div className="space-y-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
             <label className="text-xs font-bold text-slate-800 flex items-center justify-between gap-2">
-              <span>Arşiv Dosyası Seç (.zip / .rar — Maks. 50 MB)</span>
+              <span>Arşiv Dosyası Seç (.zip / .rar — Maks. 100 MB)</span>
               <span
                 className={`text-[10px] px-2 py-0.5 rounded font-bold shrink-0 ${
                   scriptUrl

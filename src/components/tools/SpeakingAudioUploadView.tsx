@@ -87,6 +87,29 @@ function isAllowedArchiveFile(file: File): boolean {
   return name.endsWith('.zip') || name.endsWith('.rar');
 }
 
+function validateArchiveFileName(fileName: string): { valid: boolean; reason?: string } {
+  const base = fileName.replace(/\.(zip|rar)$/i, '').trim();
+  if (!/^[a-zA-ZçğıöşüÇĞİÖŞÜ0-9\s._()-]+$/.test(base)) {
+    return {
+      valid: false,
+      reason:
+        'Dosya adında yalnızca harf (Türkçe karakterler dahil), rakam, boşluk, tire (-), nokta (.) ve parantez kullanılabilir.',
+    };
+  }
+  const parts = base
+    .split('-')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length < 4) {
+    return {
+      valid: false,
+      reason:
+        'Dosya adı formata uygun değil. Lütfen dosya adını "ihs101-(SINAV TARİHİ)-quiz3-konusma sinavi" biçiminde (tire ile ayrılmış 4 bölüm) düzenleyip tekrar seçin. Türkçe karakter kullanabilirsiniz.',
+    };
+  }
+  return { valid: true };
+}
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
@@ -155,7 +178,6 @@ export const SpeakingAudioUploadView: React.FC = () => {
   const [subFolder, setSubFolder] = useState('Ara-Sinav-1');
   const [branch, setBranch] = useState('İHS 101');
   const [title, setTitle] = useState('');
-  const [studentInfo, setStudentInfo] = useState('');
   const [notes, setNotes] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [manualDriveUrl, setManualDriveUrl] = useState('');
@@ -194,16 +216,15 @@ export const SpeakingAudioUploadView: React.FC = () => {
   };
 
   const filteredRecords = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
     return records.filter((rec) => {
       const matchType = filterType === 'all' || rec.examType === filterType;
       const matchQuery =
         !q ||
-        rec.title.toLowerCase().includes(q) ||
-        rec.branch.toLowerCase().includes(q) ||
-        rec.uploadedBy.toLowerCase().includes(q) ||
-        (rec.studentInfo || '').toLowerCase().includes(q) ||
-        rec.fileName.toLowerCase().includes(q);
+        rec.title.toLocaleLowerCase('tr-TR').includes(q) ||
+        rec.branch.toLocaleLowerCase('tr-TR').includes(q) ||
+        rec.uploadedBy.toLocaleLowerCase('tr-TR').includes(q) ||
+        rec.fileName.toLocaleLowerCase('tr-TR').includes(q);
       return matchType && matchQuery;
     });
   }, [records, filterType, searchQuery]);
@@ -228,6 +249,16 @@ export const SpeakingAudioUploadView: React.FC = () => {
       setFeedback({
         type: 'error',
         text: 'Seçilen arşiv dosyası 100 MB sınırını aşıyor. Daha büyük dosyaları doğrudan Drive klasörüne yükleyip bağlantısını yapıştırabilirsiniz.',
+      });
+      setSelectedFile(null);
+      e.target.value = '';
+      return;
+    }
+    const nameCheck = validateArchiveFileName(file.name);
+    if (!nameCheck.valid) {
+      setFeedback({
+        type: 'error',
+        text: nameCheck.reason || 'Dosya adı formata uygun değil.',
       });
       setSelectedFile(null);
       e.target.value = '';
@@ -278,7 +309,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
       setIsUploading(true);
       setUploadProgress(0);
       try {
-        const targetFileName = `${branch.replace(/\s+/g, '-')}_${selectedFile.name}`;
+        const targetFileName = selectedFile.name;
         const mimeType = selectedFile.type || 'application/zip';
 
         // 1. Apps Script üzerinden Google Drive Resumable Upload oturumu başlat
@@ -333,7 +364,6 @@ export const SpeakingAudioUploadView: React.FC = () => {
           subFolder: activeSubFolder,
           branch,
           title: title.trim(),
-          studentInfo: studentInfo.trim() || undefined,
           notes: notes.trim() || undefined,
           fileName: selectedFile.name,
           fileSize: Math.max(0, Math.round(selectedFile.size)),
@@ -355,7 +385,6 @@ export const SpeakingAudioUploadView: React.FC = () => {
         });
 
         setTitle('');
-        setStudentInfo('');
         setNotes('');
         setSelectedFile(null);
         setUploadProgress(0);
@@ -388,7 +417,6 @@ export const SpeakingAudioUploadView: React.FC = () => {
         subFolder: activeSubFolder,
         branch,
         title: title.trim(),
-        studentInfo: studentInfo.trim() || undefined,
         notes: notes.trim() || undefined,
         fileName: `${title.trim()} (Drive Bağlantısı)`,
         fileSize: 0,
@@ -410,7 +438,6 @@ export const SpeakingAudioUploadView: React.FC = () => {
       });
 
       setTitle('');
-      setStudentInfo('');
       setNotes('');
       setManualDriveUrl('');
       setFeedback({
@@ -733,23 +760,23 @@ export const SpeakingAudioUploadView: React.FC = () => {
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Örn: İHS 101 Konuşma Sınavı - Oturum 1"
+                placeholder="Örn: ihs101-24.12.2026-quiz3-konuşma sınavı"
                 className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
                 required
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700">
-                Öğrenci / Grup Bilgisi (Opsiyonel)
-              </label>
-              <input
-                type="text"
-                value={studentInfo}
-                onChange={(e) => setStudentInfo(e.target.value)}
-                placeholder="Örn: 221045012 - Ahmet Yılmaz / Eşli Oturum"
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              />
+            <div className="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-950 leading-relaxed flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-indigo-700 shrink-0 mt-0.5" />
+              <div>
+                <strong>Dosya Adlandırma Kuralı:</strong> Yüklenecek <code>.zip</code> / <code>.rar</code> dosyasına örnekteki gibi isim veriniz:{' '}
+                <code className="px-1.5 py-0.5 rounded bg-white border border-indigo-200 font-bold">
+                  ihs101-(SINAV TARİHİ)-quiz3-konusma sinavi
+                </code>
+                <span className="block mt-1 text-indigo-800">
+                  Formata uygun olmayan dosya adları kabul edilmez; dosya adında Türkçe karakterler (ç, ğ, ı, İ, ö, ş, ü) kullanılabilir.
+                </span>
+              </div>
             </div>
 
             <div className="space-y-1.5 p-3 rounded-2xl bg-white border border-slate-200/80">
@@ -868,7 +895,7 @@ export const SpeakingAudioUploadView: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Şube, hoca, öğrenci veya başlık ara..."
+                placeholder="Şube, hoca veya başlık ara..."
                 className="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
               />
             </div>
